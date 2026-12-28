@@ -20,6 +20,9 @@ internal sealed class RoadGround
     private const float Part = 0.5f; // metres between two checks; less than you're wide, so no fence slips through
     private const float Grid = 0.25f;
     private const float Above = 0.9f, Below = 1.4f;
+    private const float Drop = 0.9f;   // how far down you step or scramble in one check; no more than Above, see WalkBack
+    private const float Level = 0.06f; // on ground too steep to climb you still stand, cross and go down: no higher than this
+    private const float Scramble = 60f; // degrees; steeper than this is a rock face
 
     private struct Spot
     {
@@ -30,7 +33,7 @@ internal sealed class RoadGround
     private readonly Dictionary<long, Spot>[] pieces = NewPieces(); // many small ones: growing one big one would stop a frame
     private readonly Ray ray;
     private readonly Body blocked;
-    private readonly float startX, startZ, step, lift, flattest;
+    private readonly float startX, startZ, step, lift, flattest, sheer;
 
     public int NoGround, TooSteep, TooHigh, NoRoom, Asked;
 
@@ -41,6 +44,7 @@ internal sealed class RoadGround
         (this.startX, this.startZ, this.step, this.ray, this.blocked) = (startX, startZ, step, ray, blocked);
         lift = MathF.Tan(steep * MathF.PI / 180f);
         flattest = MathF.Cos(steep * MathF.PI / 180f);
+        sheer = MathF.Cos(MathF.Max(steep, Scramble) * MathF.PI / 180f);
     }
 
     private static Dictionary<long, Spot>[] NewPieces()
@@ -74,8 +78,20 @@ internal sealed class RoadGround
         return ray(x, y + Above, z, Above + Below, out float ground, out float flat) && MathF.Abs(ground - y) < 0.05f ? flat : 1f;
     }
 
-    /// <summary>One piece of the way, as you'd walk it: ground all along, not too steep, and room for you.</summary>
-    public bool Walk(Step3 from, float toX, float toZ, out float y)
+    /// <summary>Whether the ground you stand on there is too steep to climb. You'd cross it or go down it, at some risk.</summary>
+    public bool Steep(Step3 at) => FlatAt(at.X, at.Y, at.Z) < flattest;
+
+    /// <summary>
+    /// One piece of the way, as you'd walk it: ground all along, and room for you. Up is only walked where the ground
+    /// isn't too steep. Level and down also go over steeper ground and off a ledge, as the game lets you, so a way that
+    /// can be walked one way can't always be walked back.
+    /// </summary>
+    public bool Walk(Step3 from, float toX, float toZ, out float y) => Go(from, toX, toZ, out y, false);
+
+    /// <summary>The same piece looked at from its end: whether you could come from there to here.</summary>
+    public bool WalkBack(Step3 from, float toX, float toZ, out float y) => Go(from, toX, toZ, out y, true);
+
+    private bool Go(Step3 from, float toX, float toZ, out float y, bool back)
     {
         y = from.Y;
         float dx = toX - from.X, dz = toZ - from.Z, length = MathF.Sqrt(dx * dx + dz * dz);
@@ -119,25 +135,30 @@ internal sealed class RoadGround
                 NoGround++;
                 return false;
             }
-            if (spot.Flat < flattest)
+            if (spot.Flat < sheer)
             {
                 TooSteep++;
                 return false;
             }
-            float rise = MathF.Abs(spot.Y - y);
-            if (rise > highest)
+            float up = back ? y - spot.Y : spot.Y - y; // the way you'd really walk it
+            if (up > highest || up < -Drop)
             {
                 TooHigh++;
                 return false;
             }
             float flatHere = spot.Flat;
-            if (rise > step)
+            if (up > Level)
             {
-                // More than a step is only walked on a slope. Flat ground above and below means a ledge: a deck, a kerb, a
-                // crate, a flat rock.
                 if (before < 0f)
                     before = FlatAt(from.X + dx * (i - 1) / parts, last, from.Z + dz * (i - 1) / parts);
-                if (rise > Climb(MathF.Min(before, flatHere)) * (length / parts) * 1.2f + 0.03f)
+                if (MathF.Min(before, flatHere) < flattest)
+                {
+                    TooSteep++;
+                    return false;
+                }
+                // More than a step is only walked up on a slope. Flat ground above and below means a ledge: a deck, a kerb,
+                // a crate, a flat rock.
+                if (up > step && up > Climb(MathF.Min(before, flatHere)) * (length / parts) * 1.2f + 0.03f)
                 {
                     TooHigh++;
                     return false;

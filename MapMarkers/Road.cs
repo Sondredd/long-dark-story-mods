@@ -44,7 +44,7 @@ internal sealed class Road
     private readonly Pace pace = new();
     private bool none, ice;
     private string problem = "";
-    private float radius, height, step, spent;
+    private float radius, height, step, spent, slope;
     private int solid;
 
     // on the map
@@ -126,8 +126,8 @@ internal sealed class Road
         from = you.transform.position;
         scene = GameManager.m_ActiveScene;
         ground = new RoadGround(feet.x, feet.z, step, steep, Look, Blocked);
-        search = new RoadSearch(new Step3(feet.x, feet.y, feet.z), goal.x, goal.y, near, ground.Walk, Slow, Grounds) { Anyhow = closest };
-        log.Msg($"Road: from {feet.x:0}, {feet.y:0}, {feet.z:0} to {goal.x:0}, {goal.y:0}; you're {radius:0.00} wide, {height:0.00} high, step {step:0.00}, slope {steep + 3f:0}; {thinIce.Count} thin ice.");
+        search = new RoadSearch(new Step3(feet.x, feet.y, feet.z), goal.x, goal.y, near, ground.Walk, Slow, Grounds) { Anyhow = closest, Back = ground.WalkBack };
+        log.Msg($"Road: from {feet.x:0}, {feet.y:0}, {feet.z:0} to {goal.x:0}, {goal.y:0}; you're {radius:0.00} wide, {height:0.00} high, step {step:0.00}, slope {steep:0}, the ground under you {slope:0}; {thinIce.Count} thin ice.");
     }
 
     /// <summary>Where you stand and what you can walk over. False, with the reason in "problem", when there's no road to look for here.</summary>
@@ -148,7 +148,7 @@ internal sealed class Road
         radius = Mathf.Max(0.27f, body!.radius * 0.9f); // you slide along what you only just touch
         height = Mathf.Max(1.2f, body.height);
         step = Mathf.Clamp(body.stepOffset, 0.2f, 0.6f);
-        steep = Mathf.Clamp(body.slopeLimit, 20f, 50f) - 3f; // what's only just possible is left out
+        steep = Mathf.Clamp(body.slopeLimit, 20f, 50f) + 1f; // the game's own limit: its steep paths are made to be only just walkable
         solid = 0;
         int own = you!.layer;
         for (int i = 0; i < 32; i++)
@@ -157,8 +157,12 @@ internal sealed class Road
                 solid |= 1 << i;
         }
         feet = you.transform.position;
+        slope = 0f;
         if (Physics.Raycast(feet + Vector3.up * 1f, Vector3.down, out RaycastHit under, 4f, solid, QueryTriggerInteraction.Ignore))
+        {
             feet = under.point;
+            slope = Vector3.Angle(under.normal, Vector3.up);
+        }
         return true;
     }
 
@@ -217,7 +221,9 @@ internal sealed class Road
 
     private bool OnIce(Step3 at) => thinIce.On(at.X, at.Y, at.Z);
 
-    private float Slow(Step3 at) => OnIce(at) ? 8f : 1f;
+    private const float Risky = 5f; // steep ground is for when there's no other way
+
+    private float Slow(Step3 at) => OnIce(at) ? 8f : ground != null && ground.Steep(at) ? Risky : 1f;
 
     /// <summary>Every height at a place that has ground, the highest first: a bridge, then the river under it.</summary>
     private IReadOnlyList<float> Grounds(float x, float z)
@@ -264,7 +270,7 @@ internal sealed class Road
         none = found.Count == 0;
         ice = found.Any(OnIce);
         shortBy = search.Partly ? search.Short : 0f;
-        log.Msg($"Road: {(none ? "no way" : $"{RoadSearch.Length(found):0} m, {found.Count} corners")}, looked at {search.Looked} spots in {spent:0.00} s, up to {share.Reached:0.0} ms a frame{(shortBy > 0f ? $", ends {shortBy:0} m from the marker" : "")}{(search.Story != "" ? $" ({search.Story})" : "")}; {ground!.Asked} questions; stopped by no ground {ground.NoGround}, steep {ground.TooSteep}, high {ground.TooHigh}, no room {ground.NoRoom}.");
+        log.Msg($"Road: {(none ? "no way" : $"{RoadSearch.Length(found):0} m, {found.Count} corners")}, looked at {search.Looked} spots in {spent:0.00} s, up to {share.Reached:0.0} ms a frame{(shortBy > 0f ? $", ends {shortBy:0} m from the marker" : "")}{(search.Story != "" ? $" ({search.Story})" : "")}{(none || shortBy > 0f ? $", got as far as {search.Closest.X:0}, {search.Closest.Y:0}, {search.Closest.Z:0}" : "")}; {ground!.Asked} questions; stopped by no ground {ground.NoGround}, steep {ground.TooSteep}, high {ground.TooHigh}, no room {ground.NoRoom}.");
         ground = null;
         search = null;
         dirty = true;

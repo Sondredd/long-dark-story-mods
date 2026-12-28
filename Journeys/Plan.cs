@@ -46,7 +46,7 @@ internal sealed class Plan
         radius = Mathf.Max(0.27f, body.radius * 0.9f);
         height = Mathf.Max(1.2f, body.height);
         step = Mathf.Clamp(body.stepOffset, 0.2f, 0.6f);
-        float steep = Mathf.Clamp(body.slopeLimit, 20f, 50f) - 3f;
+        float steep = Mathf.Clamp(body.slopeLimit, 20f, 50f) + 1f; // as Map Markers 2.14.4 has it: the game's own limit
         int own = you.layer;
         for (int i = 0; i < 32; i++)
         {
@@ -160,6 +160,71 @@ internal sealed class Plan
     }
 
     private static readonly float[] Sides = { 0.2f, -0.2f, 0.45f, -0.45f, 0.8f, -0.8f };
+    private static readonly float[] Wide = { 0f, 0.45f, -0.45f, 0.9f, -0.9f };
+
+    /// <summary>A stretch that was added by hand at the end.</summary>
+    public bool Extended { get; private set; }
+
+    /// <summary>
+    /// Adds a stretch that is known to be walkable although the road search doesn't find it, such as a ridge with short
+    /// drops. The turns come with their heights, and every half metre is looked at first: there must be ground within
+    /// 4 m of the height that's expected, no more than 2.4 m above or below the step before, with room to stand. If
+    /// one step fails, nothing is added.
+    /// </summary>
+    public bool Extend(IReadOnlyList<Spot> turns, out string why)
+    {
+        why = "";
+        if (!Ready || Ice || Trouble != "" || Extended || Trail.Count == 0)
+        {
+            why = "the road before it isn't whole";
+            return false;
+        }
+        List<Spot> more = new();
+        Spot from = Trail[Trail.Count - 1];
+        float last = from.Y;
+        foreach (Spot to in turns)
+        {
+            float dx = to.X - from.X, dz = to.Z - from.Z, length = MathF.Sqrt(dx * dx + dz * dz);
+            int parts = Math.Max(1, (int)MathF.Ceiling(length / 0.5f - 0.001f));
+            float nx = dx / MathF.Max(length, 0.001f), nz = dz / MathF.Max(length, 0.001f);
+            for (int i = 1; i <= parts; i++)
+            {
+                float part = (float)i / parts, x = from.X + dx * part, z = from.Z + dz * part, expected = from.Y + (to.Y - from.Y) * part;
+                bool stands = false;
+                foreach (float side in Wide)
+                {
+                    float sx = x - nz * side, sz = z + nx * side;
+                    if (!Look(sx, expected + 4f, sz, 8f, out float y, out _) || MathF.Abs(y - last) > 2.4f || Blocked(sx, y, sz))
+                        continue;
+                    (x, z, last, stands) = (sx, sz, y, true);
+                    break;
+                }
+                if (!stands)
+                {
+                    why = $"no safe step at {x:0.0}, {expected:0.0}, {z:0.0}, after {more.Count} of them";
+                    return false;
+                }
+                if (OnIce(x, last, z))
+                {
+                    why = "thin ice on it";
+                    return false;
+                }
+                more.Add(new Spot(x, last, z));
+            }
+            from = to;
+        }
+        foreach (Spot at in more)
+            Trail.Add(at);
+        while (Closeness.Count * Hazards.Piece < Trail.Length)
+        {
+            int near = 0;
+            Spot at = Trail.At((Closeness.Count + 0.5f) * Hazards.Piece, ref near);
+            Hazards.Closest(Grounds, at.X, at.Z, out float close);
+            Closeness.Add(close);
+        }
+        Extended = true;
+        return true;
+    }
     public int Sidesteps { get; private set; }
 
     /// <summary>What stands at a spot, for the log.</summary>
@@ -180,6 +245,11 @@ internal sealed class Plan
             if (away < 0.3f || ground.Walk(new Step3(feet.x, feet.y, feet.z), at.X, at.Z, out float there) && MathF.Abs(there - at.Y) < 0.6f)
                 return Trail.Along(i);
         }
+        // where you stand on ground too steep to walk, Map Markers (2.14.3) starts the road at the nearest ground that
+        // can be walked, within 8 m and not above you
+        Spot start = Trail[0];
+        if (new Vector2(start.X - feet.x, start.Z - feet.z).magnitude <= 8.5f && start.Y <= feet.y + 0.5f && start.Y >= feet.y - 6f)
+            return 0f;
         return -1f;
     }
 }

@@ -11,9 +11,8 @@ using UnityEngine;
 namespace Cheats;
 
 /// <summary>
-/// Fast travel: click a marker on the map and you stand next to it. It only ever goes to a spot that you could have
-/// walked to from where you are, found the same way as the road on the map. So it can't end inside a rock, under the
-/// ground or behind something that's still closed.
+/// Fast travel: click a marker on the map and you stand next to it. It looks for a way you could have walked, the same as
+/// the road on the map, and without one it takes open ground at the marker. Landing.cs says which spots are safe.
 ///
 /// A marker in another region is reached through the game's own region changes, one after the other: each time the way
 /// out has to be open and within walking reach, and then the game changes the region just as it does when you wait at
@@ -317,7 +316,7 @@ internal static class Travel
         radius = Mathf.Max(0.27f, body.radius * 0.9f);
         height = Mathf.Max(1.2f, body.height);
         step = Mathf.Clamp(body.stepOffset, 0.2f, 0.6f);
-        float steep = Mathf.Clamp(body.slopeLimit, 20f, 50f) - 3f;
+        float steep = Mathf.Clamp(body.slopeLimit, 20f, 50f) + 1f; // the game's own limit, as in Map Markers
         solid = 0;
         int own = you.layer;
         for (int i = 0; i < 32; i++)
@@ -340,7 +339,7 @@ internal static class Travel
             feet = under.point;
         RoadGround ground = new(feet.x, feet.z, step, steep, Look, Blocked);
         (floor, fromX, fromZ) = (ground, feet.x, feet.z);
-        search = new RoadSearch(new Step3(feet.x, feet.y, feet.z), x, z, 4f, ground.Walk, _ => 1f, Grounds);
+        search = new RoadSearch(new Step3(feet.x, feet.y, feet.z), x, z, 4f, ground.Walk, at => ground.Steep(at) ? 5f : 1f, Grounds) { Back = ground.WalkBack };
         (aimX, aimZ, spent, scene) = (x, z, 0f, GameManager.m_ActiveScene);
     }
 
@@ -451,12 +450,14 @@ internal static class Travel
             Tell("Can't travel right now");
             return;
         }
-        // No way on foot, or one that ends well short: open ground at the marker will do.
+        // No way on foot, one that ends well short, or one down to where you couldn't get away from: open ground at the
+        // marker will do.
+        bool safe = floor != null && Landing.Safe(floor, done.Road);
         Vector3 spot = default;
-        bool straight = Anywhere() && (done.Road.Count == 0 || done.Short > 6f) && Direct(aimX, aimZ, out spot);
-        if (!straight && done.Road.Count == 0)
+        bool straight = Anywhere() && (!safe || done.Short > 6f) && Direct(aimX, aimZ, out spot);
+        if (!straight && !safe)
         {
-            log.Msg($"{what}; no{(Anywhere() ? ", and no open ground at the marker" : "")}.");
+            log.Msg($"{what}; no{(done.Road.Count > 0 ? ", the way there is one you can't walk back" : "")}{(Anywhere() ? ", and no open ground at the marker" : "")}.");
             Tell(Anywhere() ? "No safe ground near that marker" : "No safe way there");
             return;
         }
@@ -497,37 +498,10 @@ internal static class Travel
                 IReadOnlyList<float> heights = Grounds(nearX, nearZ);
                 if (heights.Count == 0 || !floor.Walk(new Step3(nearX, heights[0], nearZ), nearX, nearZ, out float y))
                     continue;
-                if (Wide(new Step3(nearX, y, nearZ)))
+                if (Landing.Wide(floor, new Step3(nearX, y, nearZ)))
                 {
                     spot = new Vector3(nearX, y, nearZ);
                     return true;
-                }
-            }
-        }
-        return false;
-    }
-
-    /// <summary>Can you walk from here over at least 150 spots two metres apart?</summary>
-    private static bool Wide(Step3 from)
-    {
-        Queue<(int column, int line, float y)> next = new();
-        HashSet<long> seen = new() { 0L };
-        next.Enqueue((0, 0, from.Y));
-        int count = 0;
-        while (next.Count > 0)
-        {
-            (int column, int line, float y) = next.Dequeue();
-            if (++count >= 150)
-                return true;
-            Step3 at = new(from.X + column * 2f, y, from.Z + line * 2f);
-            for (int side = 0; side < 4; side++)
-            {
-                int c = column + (side == 0 ? 1 : side == 1 ? -1 : 0), l = line + (side == 2 ? 1 : side == 3 ? -1 : 0);
-                long key = (long)c << 32 | (uint)l;
-                if (!seen.Contains(key) && floor!.Walk(at, from.X + c * 2f, from.Z + l * 2f, out float there))
-                {
-                    seen.Add(key);
-                    next.Enqueue((c, l, there));
                 }
             }
         }

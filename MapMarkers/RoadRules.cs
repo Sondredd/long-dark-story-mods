@@ -180,11 +180,17 @@ internal sealed class RoadSearch
     /// <summary>Settles for the closest spot however far from the goal it is, as long as it brings you nearer.</summary>
     public bool Anyhow { get; init; }
 
+    /// <summary>The same question as Walk, asked from the far end of a piece. Where up and down differ, the look from the goal needs it.</summary>
+    public Walk? Back { get; init; }
+
     /// <summary>In a few words what happened, for the log.</summary>
     public string Story { get; private set; } = "";
 
     /// <summary>How far, in a straight line, the closest spot found so far is from the goal.</summary>
     public float ToGo => best == 0 ? 0f : Away(all[best].At);
+
+    /// <summary>The spot closest to the goal that was reached, for the log.</summary>
+    public Step3 Closest => best == 0 ? start : all[best].At;
 
     /// <summary>The corners of the road, from you to the goal; empty when there's no way.</summary>
     public IReadOnlyList<Step3> Road => road;
@@ -435,7 +441,8 @@ internal sealed class RoadSearch
             if (all[n].Done && MathF.Abs(all[n].At.Y - node.At.Y) < 2f)
                 return true; // been there; about half of all steps, and each one saved is a dozen questions to the game
         }
-        if (!walk(node.At, start.X + column * Small, start.Z + line * Small, out float y))
+        Walk way = side == goal && Back != null ? Back : walk;
+        if (!way(node.At, start.X + column * Small, start.Z + line * Small, out float y))
             return false;
         Step3 at = new(start.X + column * Small, y, start.Z + line * Small);
         float cost = node.Cost + extra + length * (1f + MathF.Abs(y - node.At.Y) / length * 0.8f) * MathF.Max(1f, slow(at));

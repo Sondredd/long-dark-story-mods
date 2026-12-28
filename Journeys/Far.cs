@@ -39,6 +39,8 @@ public sealed partial class JourneysMod
         public bool Loaded;
         public bool Near;          // this stretch's road ends in front of the way
         public Regions.Stop? Rope; // this stretch only goes to a rope, and you climb it yourself
+        public bool Ridge;         // this stretch only goes back along a known way to where roads begin
+        public bool Back;          // that was done once on this journey
         public Plan? Plan;
         public bool Last => Leg >= To.Route!.Count;
         public bool Crossing => Leg < To.Ways;
@@ -56,7 +58,8 @@ public sealed partial class JourneysMod
 
     private (string Map, float X, float Z, string From, string Text) early = ("", 0f, 0f, "", ""); // a road that ends too soon, once you've been told
     private Vector3 earlyAt;
-    private float ropeSince;
+    private float ropeSince, noneSince;
+    private float shutAt = -10f; // when the journey closed the map itself
     private const float Close = 10f; // metres from the end of a road to the way out, at most
 
     private static string Here()
@@ -220,9 +223,11 @@ public sealed partial class JourneysMod
         Regions.Stop? rope = Link.Searching() ? null : Regions.Rope(from, you.x, you.y, you.z, goal.x, goal.y, false);
         if (rope is not Regions.Stop stop)
         {
-            (offer, ropeSince) = (null, 0f);
+            ropeSince = 0f;
+            NoRoad(region, goal, from, you);
             return;
         }
+        noneSince = 0f;
         if (ropeSince == 0f)
             ropeSince = Time.unscaledTime;
         if (Time.unscaledTime - ropeSince < 0.7f)
@@ -231,6 +236,28 @@ public sealed partial class JourneysMod
             return;
         LoggerInstance.Msg($"Journey: {stop.What} at {stop.X:0}, {stop.Z:0} is between you and the marker.");
         offer = new Offer { Map = region, Scene = from, X = goal.x, Z = goal.y, From = from, Made = Time.unscaledTime, Name = stop.What, Route = new List<Way>(), Rope = stop };
+        detail = "";
+    }
+
+    /// <summary>Map Markers found no road to a marker in this region: the strip says so, and the key isn't pressed for nothing.</summary>
+    private void NoRoad(string region, Vector2 goal, string from, Vector3 you)
+    {
+        if (Link.Searching() || new Vector2(you.x - goal.x, you.z - goal.y).magnitude < 60f)
+        {
+            (offer, noneSince) = (null, 0f);
+            return;
+        }
+        if (noneSince == 0f)
+            noneSince = Time.unscaledTime;
+        if (Time.unscaledTime - noneSince < 1.2f)
+        {
+            offer = null; // Map Markers may only just be starting to look
+            return;
+        }
+        if (offer != null && offer.Route == null && offer.Map == region && offer.X == goal.x && offer.Z == goal.y && offer.From == from)
+            return;
+        LoggerInstance.Msg($"Journey: no road from {you.x:0}, {you.y:0}, {you.z:0} to the marker at {goal.x:0}, {goal.y:0}.");
+        offer = new Offer { Map = region, Scene = from, X = goal.x, Z = goal.y, From = from, Made = Time.unscaledTime, Name = "your marker" };
         detail = "";
     }
 
@@ -340,8 +367,62 @@ public sealed partial class JourneysMod
         LoggerInstance.Msg($"Journey: ends in {Here()} on stretch {now.Leg + 1} of {now.To.Route!.Count + 1}, {why}.");
         if (keep && lastSet != (now.To.Map, now.To.X, now.To.Z))
             pending = (now.To.Map, now.To.X, now.To.Z);
-        if (say != "")
-            Try(() => HUDMessage.AddMessage(say, false, false));
+        string[] lines = say.Split('\n', StringSplitOptions.RemoveEmptyEntries);
+        if (lines.Length > 0 && Time.unscaledTime - shutAt > 0.3f && InterfaceManager.TryGetPanel(out Panel_Map map) && map != null && map.IsEnabled())
+        {
+            // the game's own messages don't show over the open map, so the strip says it
+            string first = lines[0];
+            detail = "";
+            Show(() => Bar.Say(LoggerInstance, first));
+            (shown, quietUntil) = (true, Time.unscaledTime + 4f);
+            return;
+        }
+        foreach (string line in lines)
+            Try(() => HUDMessage.AddMessage(line, Reading(line), false, false));
+    }
+
+    /// <summary>Seconds a line stays on the screen: long enough to read it and take in what to do.</summary>
+    private static float Reading(string line) => Mathf.Clamp(2f + 0.5f * line.Split(' ').Length, 4f, 9f);
+
+    /// <summary>
+    /// The turns of a stop's known way that lie ahead of a spot, towards the stop or back from it. Null if the spot isn't
+    /// at that way. The road search ends somewhere near its start; where exactly can change with the search.
+    /// </summary>
+    private static List<Spot>? Turns(Spot at, Regions.Stop stop, bool back)
+    {
+        if (stop.Path is not float[] path)
+            return null;
+        int nearest = -1, step = back ? -3 : 3;
+        float best = 16f;
+        for (int i = 0; i + 2 < path.Length; i += 3)
+        {
+            float away = new Vector2(at.X - path[i], at.Z - path[i + 2]).magnitude;
+            if (away < best && Mathf.Abs(at.Y - path[i + 1]) <= 6f)
+                (nearest, best) = (i, away);
+        }
+        if (nearest < 0)
+            return null;
+        List<Spot> turns = new();
+        for (int i = best < 3f ? nearest + step : nearest; i >= 0 && i + 2 < path.Length; i += step) // within 3 m you're on that turn already
+            turns.Add(new Spot(path[i], path[i + 1], path[i + 2]));
+        return turns.Count > 0 ? turns : null;
+    }
+
+    /// <summary>The last metres to a stop, where the road ends before it and the way on is known. Each step of it is looked at first.</summary>
+    private void Ridge(Plan road, Regions.Stop stop)
+    {
+        if (road.Extended || road.Trail.Count == 0 || stop.Path == null)
+            return;
+        Spot end = road.Trail[road.Trail.Count - 1];
+        if (Turns(end, stop, false) is not List<Spot> turns)
+        {
+            LoggerInstance.Msg($"Journey: the road ends at {end.X:0}, {end.Y:0}, {end.Z:0}, which isn't at the known way to {stop.What}.");
+            return;
+        }
+        float before = road.Trail.Length;
+        LoggerInstance.Msg(road.Extend(turns, out string why)
+            ? $"Journey: goes on along the known way to {stop.What}, {road.Trail.Length - before:0} m from {end.X:0}, {end.Y:0}, {end.Z:0}."
+            : $"Journey: the known way to {stop.What} isn't taken from {end.X:0}, {end.Y:0}, {end.Z:0}: {why}.");
     }
 
     private void Light() => Try(() => CameraFade.StartAlphaFade(Color.black, true, 0.5f, 0f, null));
@@ -535,6 +616,28 @@ public sealed partial class JourneysMod
             : Regions.Rope(Here(), you.x, you.y, you.z, route[now.Leg].X, route[now.Leg].Z, true);
         if (now.Rope is Regions.Stop rope)
             return ToRope(now, map, here, you, rope);
+        Spot feet = new(you.x, you.y, you.z);
+        if (!now.Back && (!now.Last || string.Equals(here, now.To.Map, StringComparison.OrdinalIgnoreCase))
+            && Regions.Ledge(Here(), you.x, you.y, you.z) is Regions.Stop top && Turns(feet, top, true) is List<Spot> back)
+        {
+            // you stand at the rope's top, where the road search finds no way out: the known way is walked back first,
+            // to where roads begin
+            now.Back = true;
+            Plan own = new(new object(), new List<Spot> { feet }, new Vector2(back[^1].X, back[^1].Z), 0f);
+            own.Work(20f);
+            string where = now.Last ? now.To.Map : here;
+            float toX = now.Last ? now.To.X : route[now.Leg].X, toZ = now.Last ? now.To.Z : route[now.Leg].Z;
+            if (!own.Extend(back, out string why))
+                LoggerInstance.Msg($"Journey: the known way back from {top.What} isn't taken from {you.x:0}, {you.y:0}, {you.z:0}: {why}.");
+            else if (Link.Set(where, toX, toZ, 3f, true))
+            {
+                lastSet = (where, toX, toZ);
+                (now.Ridge, now.Plan, now.Rest) = (true, own, 0f);
+                LoggerInstance.Msg($"Journey: first {own.Trail.Length:0} m back along the known way from {top.What}, to {back[^1].X:0}, {back[^1].Z:0}.");
+                Go(now, Step.Plan);
+                return true;
+            }
+        }
         if (now.Last)
         {
             if (!string.Equals(here, now.To.Map, StringComparison.OrdinalIgnoreCase))
@@ -574,6 +677,7 @@ public sealed partial class JourneysMod
             // you stand in front of it already
             map.OnCancel();
             Hide();
+            shutAt = Time.unscaledTime;
             if (now.Crossing)
                 return Cross(now, false);
             EndFar("the rest is on foot", OnFoot(way), true);
@@ -597,6 +701,7 @@ public sealed partial class JourneysMod
         {
             map.OnCancel();
             Hide();
+            shutAt = Time.unscaledTime;
             EndFar("you're at the rope", rope.Say, true);
             return false;
         }
@@ -604,6 +709,20 @@ public sealed partial class JourneysMod
             return NoRoads();
         lastSet = (here, rope.X, rope.Z);
         LoggerInstance.Msg($"Journey: the way on leads over the rope at {rope.X:0}, {rope.Z:0}.");
+        Spot feet = new(you.x, you.y, you.z);
+        if (Turns(feet, rope, false) != null)
+        {
+            // you stand where the road search ends, so there's no road to wait for: the known way starts here
+            Plan own = new(new object(), new List<Spot> { feet }, new Vector2(rope.X, rope.Z), 0f);
+            own.Work(20f);
+            Ridge(own, rope);
+            if (own.Extended)
+            {
+                now.Plan = own;
+                Go(now, Step.Plan);
+                return true;
+            }
+        }
         Go(now, Step.Road);
         return true;
     }
@@ -624,11 +743,18 @@ public sealed partial class JourneysMod
             EndFar(no, no, true);
             return false;
         }
+        if (now.Ridge)
+        {
+            now.Step = Step.Walk;
+            trip = new Trip(LoggerInstance, road, from, stride.Now());
+            return true;
+        }
         bool close = true;
         float left = 0f;
         string where = "";
         if (now.Rope is Regions.Stop rope)
         {
+            Ridge(road, rope);
             Spot end = road.Trail[road.Trail.Count - 1];
             left = new Vector2(end.X - rope.X, end.Z - rope.Z).magnitude;
             (close, where) = (left <= rope.Reach, rope.What);
@@ -663,6 +789,7 @@ public sealed partial class JourneysMod
         {
             map.OnCancel();
             Hide();
+            shutAt = Time.unscaledTime;
             if (now.Last && now.Rope == null)
             {
                 EndFar(road.ShortBy > Far.Short ? "the road goes no further" : "you're there", road.ShortBy > Far.Short ? "The road ends here" : "", road.ShortBy > Far.Short);
@@ -682,6 +809,16 @@ public sealed partial class JourneysMod
         Far? now = far;
         if (now == null || now.Step != Step.Walk)
             return;
+        if (now.Ridge)
+        {
+            // back where roads begin: the journey looks for its road from here
+            now.Ridge = false;
+            if (done.Reached)
+                Go(now, Step.Land);
+            else
+                EndFar("the trip ended on the way", "", true);
+            return;
+        }
         if (now.Last && now.Rope == null)
         {
             bool brief = done.Reached && now.Plan!.ShortBy > Far.Short;
@@ -721,7 +858,7 @@ public sealed partial class JourneysMod
             Vector3 you = GameManager.GetPlayerTransform().position;
             float left = new Vector2(you.x - rope.X, you.z - rope.Z).magnitude;
             // the road may end a little before it: then you're told how far it still is
-            string say = !now.Near ? "The way to the rope goes on from here on foot" : left > 20f ? $"The rope is about {Pace.Metres(left)} from here. {rope.Say}" : rope.Say;
+            string say = !now.Near ? "The way to the rope goes on from here on foot" : left > 20f ? $"The rope is about {Pace.Metres(left)} from here{(rope.Mind != "" ? ". " + rope.Mind : "")}\n{rope.Say}" : rope.Say;
             EndFar(now.Near ? $"you're {left:0} m from the rope" : "the road doesn't go all the way to the rope", say, true);
             return false;
         }

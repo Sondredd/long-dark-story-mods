@@ -7,9 +7,9 @@ using MelonLoader;
 using UnityEngine;
 
 [assembly: AssemblyTitle("Journeys")]
-[assembly: AssemblyVersion("1.6.1")]
-[assembly: AssemblyFileVersion("1.6.1")]
-[assembly: MelonInfo(typeof(Journeys.JourneysMod), "Journeys", "1.6.1", "Sondredd")]
+[assembly: AssemblyVersion("1.6.4")]
+[assembly: AssemblyFileVersion("1.6.4")]
+[assembly: MelonInfo(typeof(Journeys.JourneysMod), "Journeys", "1.6.4", "Sondredd")]
 [assembly: MelonGame("Hinterland", "TheLongDark")]
 [assembly: MelonAdditionalDependencies("MapMarkers")]
 
@@ -259,7 +259,7 @@ public sealed partial class JourneysMod : MelonMod
                 if (!offer.Told)
                 {
                     offer.Told = true;
-                    string none = $"No open way to {offer.Name} from here";
+                    string none = Same(offer.Scene, offer.From) ? "No road to your marker from here" : $"No open way to {offer.Name} from here";
                     Show(() => Bar.Say(LoggerInstance, none));
                     quietUntil = Time.unscaledTime + 3f;
                 }

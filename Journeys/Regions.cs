@@ -192,7 +192,9 @@ internal static class Regions
 
     /// <summary>A place where a journey has to stop, because you go on by hand and foot from there.</summary>
     /// <param name="Reach">how many metres away from it still counts as being there</param>
-    public readonly record struct Stop(float X, float Z, float Reach, string What, string Say);
+    /// <param name="Mind">what to look out for on the last metres, if the journey can't take you all the way</param>
+    /// <param name="Path">a way to it that the road search doesn't find though it can be walked: x, y, z of each turn</param>
+    public readonly record struct Stop(float X, float Z, float Reach, string What, string Say, string Mind = "", float[]? Path = null);
 
     /// <summary>A part of a region that a rope leads up to. Nobody can walk there from the rest of the region.</summary>
     /// <param name="Low">below this height you're at the foot of it</param>
@@ -204,9 +206,13 @@ internal static class Regions
     private static readonly Shelf[] Shelves =
     {
         // Milton's end of the cave to Mystery Lake. The rope always hangs there. In the test the road along the top
-        // ended 78 m before it.
+        // ended at 1327, 306, 820, 75 m before it. Straight on from there the ground drops 4 to 6 m at once, and there
+        // are holes of about 20 m at 1318, 829 and 1325, 831. The way that was walked in the test goes a little to the
+        // west first and then along the ridge; its turns are below, from where the road ended to 9 m before the rope.
         new("MountainTownRegion", 1240f, 780f, 1830f, 1080f, 285f,
-            new Stop(1265.7f, 863.5f, 95f, "the rope", "Climb down the rope, then set out again"),
+            new Stop(1265.7f, 863.5f, 95f, "the rope", "Climb down the rope, then set out again",
+                "Keep to the ridge: straight towards it the ground drops away",
+                new[] { 1327f, 306f, 820f, 1317f, 302f, 819f, 1312f, 305f, 825f, 1303f, 307f, 832f, 1292f, 307f, 842f, 1280f, 307f, 852f, 1272.2f, 307f, 858.3f }),
             new Stop(1263f, 873f, 15f, "the rope", "Climb up the rope, then set out again")),
     };
 
@@ -223,6 +229,17 @@ internal static class Regions
             bool up = shelf.Holds(x, z) && y > shelf.Low, there = shelf.Holds(goalX, goalZ);
             if (up != there && (sure || !there))
                 return up ? shelf.Top : shelf.Foot;
+        }
+        return null;
+    }
+
+    /// <summary>The stop at the top of the rope, if you're up where it leads.</summary>
+    public static Stop? Ledge(string scene, float x, float y, float z)
+    {
+        foreach (Shelf shelf in Shelves)
+        {
+            if (string.Equals(shelf.Scene, scene, StringComparison.OrdinalIgnoreCase) && shelf.Holds(x, z) && y > shelf.Low)
+                return shelf.Top;
         }
         return null;
     }
