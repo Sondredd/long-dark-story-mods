@@ -576,7 +576,7 @@ internal static class GiveMenu
     /// <summary>The game's own large picture of an item, or the small one when it has none.</summary>
     private static void DrawLarge(Thing thing)
     {
-        Texture? large = string.IsNullOrEmpty(thing.Gear) ? null : Utils.GetInventoryIconTextureFromPrefabName(thing.Gear);
+        Texture? large = thing.Own == null ? thing.Picture : Utils.GetInventoryIconTextureFromPrefabName(thing.Gear);
         bool own = large != null && sidePicture != null;
         Frost.Size(sidePicture, own ? PictureWide : 100f, own ? PictureWide : 100f); // the small ones get blurry any larger
         if (!own)

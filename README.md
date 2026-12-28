@@ -13,7 +13,7 @@ Ten free mods by **Sondredd** for the Story mode (Wintermute) of The Long Dark. 
 | `FasterActions` | 1.1.1 | Shortens the waiting in the game's actions |
 | `SaveSnapshots` | 1.1.1 | Copies your saves each time the game starts |
 | `ModsPage` | 1.1.2 | A Mods page in the game's Options with the settings of every mod |
-| `Cheats` | 1.7.2 | A menu of cheats. Everything is off at every start |
+| `Cheats` | 1.7.3 | A menu of cheats. Everything is off at every start |
 
 They are made for Story mode. Nobody has run them in Survival. The newest versions are still being tried in the game, so expect rough edges and keep a copy of your saves.
 
@@ -25,7 +25,7 @@ They are made for Story mode. Nobody has run them in Survival. The newest versio
 4. Run `dotnet build Scavenging -c Release`, with the folder of the mod you want.
 5. Copy the mod's DLL from `bin\Release\net6.0` to `tld_dlc\wintermute\Mods`. Scavenging's file is called `ItemOutlines.dll`.
 
-`Journeys` and `Cheats` share two files with `MapMarkers`, so keep the folders next to each other.
+`Journeys` and `Cheats` share a few files with `MapMarkers`, so keep the folders next to each other.
 
 ## Fork it
 

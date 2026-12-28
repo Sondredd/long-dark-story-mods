@@ -123,7 +123,7 @@ internal static class Items
                 foreach (Row r in rows)
                 {
                     string name = r.OwnName != "" ? r.OwnName : Word(r.NameKey) ?? Plain(r.Gear);
-                    all.Add(Make(r.Gear, name, r.Group, r.Tier, default, null, r.How, r.Units, r.Kg, r.Note, r.Stats, Word(r.TextKey) ?? ""));
+                    all.Add(Make(r.Gear, name, r.Group, r.Tier, default, null, r.How, r.Units, r.Kg, r.Note, r.Stats, About(r)));
                 }
                 all.AddRange(extras);
                 all.Sort((a, b) => string.Compare(a.Name, b.Name, StringComparison.InvariantCultureIgnoreCase));
@@ -133,6 +133,20 @@ internal static class Items
             return all;
         }
     }
+
+    /// <summary>The game's description, or a line of this mod's own for the few things the game says nothing about.</summary>
+    private static string About(Row r) =>
+        (r.TextKey != r.NameKey ? Word(r.TextKey) : null) ?? (OwnTexts.TryGetValue(r.Gear, out string? own) ? own : "");
+
+    private static readonly Dictionary<string, string> OwnTexts = new()
+    {
+        ["GEAR_ClothSheet"] = "A whole sheet of cloth, not yet cut up.",
+        ["GEAR_Nylon"] = "A piece of synthetic cloth, light and tough.",
+        ["GEAR_NewsprintBootStuffing"] = "Old newspaper to stuff your boots with. It adds a little warmth.",
+        ["GEAR_NewsprintInsulation"] = "Old newspaper to put under your clothes. It adds a little warmth.",
+        ["GEAR_AccelerantGunpowder"] = "Loose gunpowder that helps a fire catch.",
+        ["GEAR_BasicShoes"] = "Light running shoes, made for dry roads and not for snow.",
+    };
 
     private static string? Word(string key)
     {
@@ -160,7 +174,10 @@ internal static class Items
     {
         try
         {
-            Texture2D? got = gear == "" ? null : Utils.GetInventoryIconTextureFromPrefabName(gear, false);
+            // the game's own picture of the insulation is only a purple stand-in for one that was never made
+            Texture2D? got = gear == "" ? null
+                : gear == "GEAR_NewsprintInsulation" ? Utils.GetInventoryGridIconTexture("ico_GearItem__Newsprint")
+                : Utils.GetInventoryIconTextureFromPrefabName(gear, false);
             if (got == null && StandIns.TryGetValue(gear, out string? other))
                 got = Utils.GetInventoryGridIconTexture("ico_GearItem__" + other);
             if (got == null && noPicture.Add(gear))

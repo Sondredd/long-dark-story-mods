@@ -8,9 +8,9 @@ using MelonLoader;
 using UnityEngine;
 
 [assembly: AssemblyTitle("Cheats")]
-[assembly: AssemblyVersion("1.7.2")]
-[assembly: AssemblyFileVersion("1.7.2")]
-[assembly: MelonInfo(typeof(Cheats.CheatsMod), "Cheats", "1.7.2", "Sondredd")]
+[assembly: AssemblyVersion("1.7.3")]
+[assembly: AssemblyFileVersion("1.7.3")]
+[assembly: MelonInfo(typeof(Cheats.CheatsMod), "Cheats", "1.7.3", "Sondredd")]
 [assembly: MelonGame("Hinterland", "TheLongDark")]
 
 namespace Cheats;

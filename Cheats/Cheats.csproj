@@ -27,5 +27,6 @@
     <EmbeddedResource Include="data/**/*" LogicalName="%(Filename)%(Extension)" />
     <Compile Include="../MapMarkers/RoadRules.cs" Link="RoadRules.cs" />
     <Compile Include="../MapMarkers/RoadGround.cs" Link="RoadGround.cs" />
+    <Compile Include="../MapMarkers/RoadIce.cs" Link="RoadIce.cs" />
   </ItemGroup>
 </Project>

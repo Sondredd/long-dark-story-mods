@@ -42,7 +42,7 @@ internal static class Travel
     private static bool looked;
 
     private static RoadSearch? search;
-    private static readonly List<Bounds> thinIce = new();
+    private static readonly RoadIce thinIce = new();
     private static float radius, height, step, spent, aimX, aimZ;
     private static int solid;
     private static string scene = "";
@@ -307,7 +307,7 @@ internal static class Travel
         return you != null && you.GetControlMode() == PlayerControlMode.Normal && !you.PlayerIsClimbing() && !GameManager.AreControlsLockedForIntro();
     }
 
-    // RoadRules.cs and RoadGround.cs are Map Markers' files, compiled in here (see Cheats.csproj). When Map Markers
+    // RoadRules.cs, RoadGround.cs and RoadIce.cs are Map Markers' files, compiled in here (see Cheats.csproj). When Map Markers
     // changes them, build this mod again so both follow the same rules.
     /// <summary>The same rules as the road on the map: your own size, slope and step height, and no thin ice.</summary>
     private static void Start(float x, float z)
@@ -330,8 +330,10 @@ internal static class Travel
         for (int i = 0; fragile != null && i < fragile.Count; i++)
         {
             Collider? area = fragile[i] != null && fragile[i].isActiveAndEnabled ? fragile[i].GetComponent<Collider>() : null;
-            if (area != null)
-                thinIce.Add(area.bounds);
+            if (area == null)
+                continue;
+            Vector3 least = area.bounds.min, most = area.bounds.max;
+            thinIce.Add(least.x, most.x, least.y, most.y, least.z, most.z);
         }
         Vector3 feet = you.transform.position;
         if (Physics.Raycast(feet + Vector3.up, Vector3.down, out RaycastHit under, 4f, solid, QueryTriggerInteraction.Ignore))
@@ -352,11 +354,8 @@ internal static class Travel
 
     private static bool Blocked(float x, float y, float z)
     {
-        foreach (Bounds b in thinIce)
-        {
-            if (x >= b.min.x && x <= b.max.x && z >= b.min.z && z <= b.max.z && y >= b.min.y - 1f && y <= b.max.y + 1f)
-                return true;
-        }
+        if (thinIce.On(x, y, z))
+            return true;
         float low = y + step + radius, high = Mathf.Max(low + 0.05f, y + height - radius);
         return Physics.CheckCapsule(new Vector3(x, low, z), new Vector3(x, high, z), radius, solid, QueryTriggerInteraction.Ignore);
     }
