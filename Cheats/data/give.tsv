@@ -1,0 +1,240 @@
+#gear	name key	group	tier	own name	how	units	kg	note	stats	text key
+GEAR_BookMending	GAMEPLAY_BookMending	Books	4		one	1	0.5	Doesn't raise skills in Story		GAMEPLAY_BookMendingDescription
+GEAR_Accelerant	GAMEPLAY_Accelerant	Fire starting	3		stack	1	0.1		fire=40	GAMEPLAY_AccelerantDescription
+GEAR_BookRifleFirearmAdvanced	GAMEPLAY_BookRifleFirearmAdvanced	Books	4		one	1	0.5	Doesn't raise skills in Story		GAMEPLAY_BookRifleFirearmAdvancedDescription
+GEAR_AirlineFoodChick	GAMEPLAY_AirlineFoodChick	Food and drink	3		one	1	0.25		cal=620;calkg=2480;drink=5	GAMEPLAY_AirlineFoodChickDescription
+GEAR_AirlineFoodVeg	GAMEPLAY_AirlineFoodVeg	Food and drink	3		one	1	0.25		cal=560;calkg=2240;drink=5	GAMEPLAY_AirlineFoodVegDescription
+GEAR_BottleAntibiotics	GAMEPLAY_Antibiotics	First aid	4		stack	6	0.0167			GAMEPLAY_AntibioticsDescription
+GEAR_BottleHydrogenPeroxide	GAMEPLAY_Antiseptic	First aid	3		fuel	1	0			GAMEPLAY_AntisepticDescription
+GEAR_ArrowShaft	GAMEPLAY_ArrowShaft	Materials	2		stack	1	0.05			GAMEPLAY_ArrowShaftDescription
+GEAR_ArrowHead	GAMEPLAY_ArrowHead	Materials	3		stack	1	0.07			GAMEPLAY_ArrowHeadDescription
+GEAR_Balaclava	GAMEPLAY_Balaclava	Clothing	4		one	1	0.25		warm=2;wind=1.5;guard=3;water=30;move=-0	GAMEPLAY_BalaclavaDescription
+GEAR_BallisticVest	GAMEPLAY_BallisticVest	Clothing	3		one	1	6		warm=0;wind=0;guard=50;water=0;move=-40	GAMEPLAY_BallisticVestDescription
+GEAR_HeavyBandage	GAMEPLAY_Bandage	First aid	2		stack	1	0.1			GAMEPLAY_BandageDescription
+GEAR_BaseballCap	GAMEPLAY_Baseballcap	Clothing	1		one	1	0.1		warm=0.5;wind=0;guard=0;water=0;move=-0	GAMEPLAY_BaseballcapDescription
+GEAR_CookedMeatBear	GAMEPLAY_BearMeatCooked	Food and drink	3		one	1	1		cal=900;calkg=900;drink=-15	GAMEPLAY_BearMeatCookedDescription
+GEAR_BearSkinBedRoll	GAMEPLAY_BearSkinBedroll	Tools	5		one	1	3		warm=12	GAMEPLAY_BearSkinBedRollDescription
+GEAR_BearSkinCoat	GAMEPLAY_BearSkinCoat	Clothing	5		one	1	5		warm=6;wind=5;guard=15;water=80;move=-20	GAMEPLAY_BearSkinCoatDescription
+GEAR_BedRoll	GAMEPLAY_Bedroll	Tools	3		one	1	1		warm=5	GAMEPLAY_BedrollDescription
+GEAR_BeefJerky	GAMEPLAY_BeefJerky	Food and drink	3		one	1	0.1		cal=350;calkg=3499.9999;drink=-10	GAMEPLAY_BeefJerkyDescription
+GEAR_BarkTinder	GAMEPLAY_BarkTinder	Fire starting	1		stack	1	0.05		burn=1.2;heat=5;fire=10	GAMEPLAY_BarkTinderDescription
+GEAR_BirchbarkTea	GAMEPLAY_BirchbarkTea	First aid	3		one	1	0.1			GAMEPLAY_BirchbarkTeaDescription
+GEAR_RawMeatBear	GAMEPLAY_BearMeatRaw	Food and drink	2		one	1	1		cal=900;calkg=900;drink=-5	GAMEPLAY_BearMeatRawDescription
+GEAR_BoltCutters	GAMEPLAY_BoltCutters	Tools	4		one	1	1.5			GAMEPLAY_BoltCuttersDescription
+GEAR_BookA	GAMEPLAY_Book	Books	2		stack	1	0.5	For fires only		GAMEPLAY_BookDescription
+GEAR_BrokenArrow	GAMEPLAY_BrokenArrow	Materials	1		one	1	0.15			GAMEPLAY_BrokenArrowDescription
+GEAR_Bullet	GAMEPLAY_Bullet	Materials	3		stack	1	0.005			GAMEPLAY_BulletDescription
+GEAR_GunpowderCan	GAMEPLAY_GunpowderCan	Materials	4		one	1	0			GAMEPLAY_GunpowderCanDescription
+GEAR_CanOpener	GAMEPLAY_CanOpener	Tools	2		one	1	0.25		wear=2	GAMEPLAY_CanOpenerDescription
+GEAR_CandyBar	GAMEPLAY_CandyBar	Food and drink	2		one	1	0.1		cal=250;calkg=2500;drink=-3	GAMEPLAY_CandyBarDescription
+GEAR_CarBattery	GAMEPLAY_CarBattery	Materials	1		one	1	15			GAMEPLAY_CarBatteryDescription
+GEAR_PackMatches	GAMEPLAY_CardboardMatches	Fire starting	2		stack	20	0.005		fire=5	GAMEPLAY_CardboardMatchesDescription
+GEAR_CargoPants	GAMEPLAY_CargoPants	Clothing	2		one	1	0.75		warm=1.5;wind=0.5;guard=3;water=0;move=-1	GAMEPLAY_CargoPantsDescription
+GEAR_CashBundle	GAMEPLAY_CashBundle	Fire starting	1		stack	1	0.05		burn=18;heat=7;fire=10	GAMEPLAY_CashBundleDescription
+GEAR_CattailTinder	GAMEPLAY_CattailTinder	Fire starting	1		stack	1	0.05		burn=1.2;heat=5;fire=10	GAMEPLAY_CattailTinderDescription
+GEAR_CattailStalk	GAMEPLAY_CatTailStalk	Food and drink	2		stack	1	0.05		cal=150;calkg=3000;drink=0	GAMEPLAY_CatTailStalkDescription
+GEAR_Softwood	GAMEPLAY_CedarFirewood	Fire starting	2		stack	1	0.5		burn=60;heat=6;fire=10	GAMEPLAY_CedarFirewoodDescription
+GEAR_ClimbingSocks	GAMEPLAY_ClimbingSocks	Clothing	4		one	1	0.25		warm=1;wind=0.5;guard=0;water=25;move=-0	GAMEPLAY_ClimbingSocksDescription
+GEAR_Cloth	GAMEPLAY_Cloth	Materials	2		stack	1	0.1			GAMEPLAY_ClothDescription
+GEAR_ClothSheet	GAMEPLAY_ClothSheet	Materials	2		stack	1	0.75			GAMEPLAY_ClothSheetDescription
+GEAR_Coal	GAMEPLAY_Coal	Fire starting	3		stack	1	0.3		burn=60;heat=20;fire=-100	GAMEPLAY_CoalDescription
+GEAR_CookedCohoSalmon	GAMEPLAY_CookedCohoSalmon	Food and drink	3		one	1	2.9073	Weight varies	cal=1321.3759;calkg=454.5;drink=-5	GAMEPLAY_CookedCohoSalmonDescription
+GEAR_RawCohoSalmon	GAMEPLAY_RawCohoSalmon	Food and drink	2		one	1	3.0275	Weight varies	cal=908.2536;calkg=300;drink=0	GAMEPLAY_RawCohoSalmonDescription
+GEAR_CombatBoots	GAMEPLAY_CombatBoots	Clothing	2		one	1	2		warm=1.5;wind=1;guard=10;water=20;move=-7	GAMEPLAY_CombatBootsDescription
+GEAR_CombatPants	GAMEPLAY_CombatPants	Clothing	3		one	1	0.75		warm=2;wind=0.5;guard=7;water=20;move=-0	GAMEPLAY_CombatPantsDescription
+GEAR_CompressionBandage	GAMEPLAY_CompressionBandage	First aid	3		one	1	0.1			GAMEPLAY_CompressionBandageDescription
+GEAR_CondensedMilk	GAMEPLAY_CondensedMilk	Food and drink	4		one	1	0.25		cal=750;calkg=3000;drink=25	GAMEPLAY_CondensedMilkDescription
+GEAR_CookingPot	GAMEPLAY_CookingPot	Tools	3		one	1	1			GAMEPLAY_CookingPotDescription
+GEAR_CottonScarf	GAMEPLAY_CottonScarf	Clothing	1		one	1	0.1		warm=0.5;wind=0;guard=0;water=5;move=-0	GAMEPLAY_CottonScarfDescription
+GEAR_BasicWoolHat	GAMEPLAY_BasicWoolHat	Clothing	2		one	1	0.1		warm=1;wind=0.5;guard=1;water=10;move=-0	GAMEPLAY_BasicWoolHatDescription
+GEAR_CowichanSweater	GAMEPLAY_CowichanSweater	Clothing	4		one	1	1		warm=2.5;wind=2;guard=5;water=50;move=-2	GAMEPLAY_CowichanSweaterDescription
+GEAR_Crampons	GAMEPLAY_Crampons	Clothing	4		one	1	0.5		warm=0;wind=0;guard=3;water=100;move=-5	GAMEPLAY_CramponsDescription
+GEAR_CrowFeather	GAMEPLAY_CrowFeather	Materials	1		stack	1	0.01			GAMEPLAY_CrowFeatherDescription
+GEAR_CoffeeCup	GAMEPLAY_CoffeeCup	Food and drink	2		one	1	0.1		cal=100;calkg=1000;drink=30	GAMEPLAY_CoffeeCupDescription
+GEAR_GreenTeaCup	GAMEPLAY_GreenTeaCup	Food and drink	2		one	1	0.1		cal=100;calkg=1000;drink=30	GAMEPLAY_GreenTeaCupDescription
+GEAR_BirchSaplingDried	GAMEPLAY_BirchSaplingDried	Materials	2		stack	1	0.2			GAMEPLAY_BirchSaplingDriedDescription
+GEAR_BearHideDried	GAMEPLAY_BearHideDried	Materials	5		stack	1	1			GAMEPLAY_BearHideDriedDescription
+GEAR_LeatherHideDried	GAMEPLAY_DeerHideDried	Materials	3		stack	1	0.5			GAMEPLAY_DeerHideDriedDescription
+GEAR_GutDried	GAMEPLAY_GutDried	Materials	2		stack	1	0.1			GAMEPLAY_GutDriedDescription
+GEAR_LeatherDried	GAMEPLAY_LeatherDried	Materials	3		stack	1	0.1			GAMEPLAY_LeatherDriedDescription
+GEAR_MapleSaplingDried	GAMEPLAY_MapleSaplingDried	Materials	3		stack	1	0.3			GAMEPLAY_MapleSaplingDriedDescription
+GEAR_MooseHideDried	GAMEPLAY_MooseHideDried	Materials	5		stack	1	5			GAMEPLAY_MooseHideDriedDescription
+GEAR_RabbitPeltDried	GAMEPLAY_PeltDried	Materials	2		stack	1	0.1			GAMEPLAY_PeltDriedDescription
+GEAR_WolfPeltDried	GAMEPLAY_WolfPeltDried	Materials	3		stack	1	0.75			GAMEPLAY_WolfPeltDriedDescription
+GEAR_DeerSkinBoots	GAMEPLAY_DeerSkinBoots	Clothing	4		one	1	2		warm=2.5;wind=2;guard=7;water=50;move=-5	GAMEPLAY_DeerSkinBootsDescription
+GEAR_DeerSkinPants	GAMEPLAY_DeerSkinPants	Clothing	4		one	1	2		warm=2;wind=2;guard=10;water=60;move=-5	GAMEPLAY_DeerSkinPantsDescription
+GEAR_FlareGun	GAMEPLAY_FlareGun	Weapons	4		one	1	0.4		wear=4;clip=1;range=200	GAMEPLAY_FlareGunDescription
+GEAR_DogFood	GAMEPLAY_DogFood	Food and drink	2		one	1	0.3		cal=500;calkg=1666.6666;drink=5	GAMEPLAY_DogFoodDescription
+GEAR_DownVest	GAMEPLAY_DownVest	Clothing	1		one	1	0.5		warm=1;wind=1;guard=1;water=10;move=-0	GAMEPLAY_DownVestDescription
+GEAR_CottonShirt	GAMEPLAY_CottonShirt	Clothing	1		one	1	0.25		warm=0.5;wind=1;guard=0;water=0;move=-0	GAMEPLAY_CottonShirtDescription
+GEAR_BasicGloves	GAMEPLAY_DrivingGloves	Clothing	1		one	1	0.1		warm=0.5;wind=0.5;guard=1;water=0;move=-0	GAMEPLAY_DrivingGlovesDescription
+GEAR_DustingSulfur	GAMEPLAY_DustingSulfur	Materials	3		one	1	0.1			GAMEPLAY_DustingSulfurDescription
+GEAR_EmergencyStim	GAMEPLAY_EmergencyStim	First aid	5		one	1	0.1			GAMEPLAY_EmergencyStimDescription
+GEAR_EnergyBar	GAMEPLAY_EnergyBar	Food and drink	3		one	1	0.1		cal=500;calkg=4999.9999;drink=0	GAMEPLAY_EnergyBarDescription
+GEAR_PremiumWinterCoat	GAMEPLAY_TechParka	Clothing	5		one	1	1.5		warm=4;wind=6;guard=6;water=50;move=-5	GAMEPLAY_TechParkaDescription
+GEAR_BookCarcassHarvesting	GAMEPLAY_BookFireCarcassHarvesting	Books	4		one	1	0.5	Doesn't raise skills in Story		GAMEPLAY_BookCarcassHarvestingDescription
+GEAR_Hardwood	GAMEPLAY_FirFirewood	Fire starting	2		stack	1	1		burn=90;heat=8;fire=-5	GAMEPLAY_FirFirewoodDescription
+GEAR_FireAxe	GAMEPLAY_FireAxe	Tools	4		one	1	1.5		meat=15;wear=10	GAMEPLAY_FireAxeDescription
+GEAR_RifleCleaningKit	GAMEPLAY_RifleCleaningKit	Weapons	4		one	1	0.1		mend=20;wear=5	GAMEPLAY_RifleCleaningKitDescription
+GEAR_Firelog	GAMEPLAY_Firelog	Fire starting	3		stack	1	2		burn=120;heat=3;fire=2	GAMEPLAY_FirelogDescription
+GEAR_Firestriker	GAMEPLAY_Firestriker	Fire starting	4		one	1	0.1		fire=20	GAMEPLAY_FirestrikerDescription
+GEAR_FishermanSweater	GAMEPLAY_FishermanSweater	Clothing	4		one	1	0.5		warm=2;wind=1.5;guard=5;water=40;move=-1	GAMEPLAY_FishermanSweaterDescription
+GEAR_HookAndLine	GAMEPLAY_FishingTackle	Tools	2		one	1	0.02		mend=20;wear=10	GAMEPLAY_FishingTackleDescription
+GEAR_FlareA	GAMEPLAY_Flare	Tools	3		one	1	0.25			GAMEPLAY_FlareDescription
+GEAR_FlareGunAmmoSingle	GAMEPLAY_FlareGunAmmoSingle	Weapons	4		stack	1	0.05			GAMEPLAY_FlareGunAmmoSingleDescription
+GEAR_Flashlight	GAMEPLAY_Flashlight	Tools	4		one	1	1		wear=2	GAMEPLAY_FlashlightDescription
+GEAR_WoolWrapCap	GAMEPLAY_WoolWrapCap	Clothing	3		one	1	0.25		warm=1.5;wind=1;guard=2;water=20;move=-0	GAMEPLAY_WoolWrapCapDescription
+GEAR_FleeceMittens	GAMEPLAY_FleeceMittens	Clothing	1		one	1	0.1		warm=0.5;wind=0.5;guard=1;water=5;move=-0	GAMEPLAY_FleeceMittensDescription
+GEAR_BearHide	GAMEPLAY_BearHide	Materials	4		stack	1	1			GAMEPLAY_BearHideDescription
+GEAR_LeatherHide	GAMEPLAY_DeerHide	Materials	2		stack	1	0.5			GAMEPLAY_DeerHideDescription
+GEAR_Gut	GAMEPLAY_Gut	Materials	1		stack	1	0.1			GAMEPLAY_GutDescription
+GEAR_Leather	GAMEPLAY_Leather	Materials	1		stack	1	0.1			GAMEPLAY_LeatherDescription
+GEAR_MooseHide	GAMEPLAY_MooseHide	Materials	4		stack	1	5			GAMEPLAY_MooseHideDescription
+GEAR_RabbitPelt	GAMEPLAY_Pelt	Materials	1		stack	1	0.1			GAMEPLAY_PeltDescription
+GEAR_WolfPelt	GAMEPLAY_WolfPelt	Materials	2		stack	1	0.75			GAMEPLAY_WolfPeltDescription
+GEAR_BookRifleFirearm	GAMEPLAY_BookRifleFirearm	Books	4		one	1	0.5	Doesn't raise skills in Story		GAMEPLAY_BookRifleFirearmDescription
+GEAR_Gauntlets	GAMEPLAY_Gauntlets	Clothing	4		one	1	1		warm=2;wind=2;guard=5;water=40;move=-3	GAMEPLAY_GauntletsDescription
+GEAR_SodaEnergy	GAMEPLAY_SodaEnergy	Food and drink	3		one	1	0.25		cal=100;calkg=400;drink=30	GAMEPLAY_SodaEnergyDescription
+GEAR_GranolaBar	GAMEPLAY_GranolaBar	Food and drink	2		one	1	0.1		cal=300;calkg=3000;drink=-5	GAMEPLAY_GranolaBarDescription
+GEAR_BirchSapling	GAMEPLAY_BirchSapling	Materials	1		stack	1	0.2			GAMEPLAY_BirchSaplingDescription
+GEAR_MapleSapling	GAMEPLAY_MapleSapling	Materials	2		stack	1	0.3			GAMEPLAY_MapleSaplingDescription
+GEAR_AccelerantGunpowder	GAMEPLAY_Gunpowder	Fire starting	3	Gunpowder (Tinder)	one	1	0		fire=40	GAMEPLAY_Gunpowder
+GEAR_Hacksaw	GAMEPLAY_Hacksaw	Tools	3		one	1	1		meat=15;down=100;wear=5	GAMEPLAY_HacksawDescription
+GEAR_Hatchet	GAMEPLAY_Hatchet	Tools	4		one	1	1.5		meat=15;down=50;wear=2	GAMEPLAY_HatchetDescription
+GEAR_Hammer	GAMEPLAY_Hammer	Tools	3		one	1	2		down=75;mend=1;wear=0.6667	GAMEPLAY_HammerDescription
+GEAR_GreenTeaPackage	GAMEPLAY_GreenTeaPackage	Food and drink	2		stack	5	0.01			GAMEPLAY_GreenTeaPackageDescription
+GEAR_HomeMadeSoup	GAMEPLAY_HomeMadeSoup	Food and drink	4		one	1	0.1		cal=600;calkg=5999.9999;drink=0	GAMEPLAY_HomeMadeSoupDescription
+GEAR_CottonHoodie	GAMEPLAY_CottonHoodie	Clothing	1		one	1	0.25		warm=0.5;wind=0.5;guard=2;water=10;move=-0	GAMEPLAY_CottonHoodieDescription
+GEAR_Hook	GAMEPLAY_Hook	Materials	2		stack	1	0.01			GAMEPLAY_HookDescription
+GEAR_Knife	GAMEPLAY_HuntingKnife	Tools	4		one	1	0.5		meat=8;down=60;wear=2	GAMEPLAY_HuntingKnifeDescription
+GEAR_Rifle	GAMEPLAY_HuntingRifle	Weapons	5		one	1	4		wear=1.3333;clip=10;range=75	GAMEPLAY_HuntingRifleDescription
+GEAR_ImprovisedMittens	GAMEPLAY_ImprovisedMittens	Clothing	1		one	1	0.1		warm=0.5;wind=0.25;guard=0.5;water=0;move=-0	GAMEPLAY_ImprovisedMittensDescription
+GEAR_HatchetImprovised	GAMEPLAY_HatchetImprovised	Tools	3		one	1	1.75		meat=20;down=65;wear=3	GAMEPLAY_HatchetImprovisedDescription
+GEAR_ImprovisedHat	GAMEPLAY_ImprovisedHat	Clothing	2		one	1	0.1		warm=1;wind=0.5;guard=0.5;water=0;move=-0	GAMEPLAY_ImprovisedHatDescription
+GEAR_KnifeImprovised	GAMEPLAY_KnifeImprovised	Tools	3		one	1	0.75		meat=12;down=75;wear=3	GAMEPLAY_KnifeImprovisedDescription
+GEAR_InsulatedBoots	GAMEPLAY_InsulatedBoots	Clothing	4		one	1	1.5		warm=3;wind=2;guard=4;water=50;move=-12	GAMEPLAY_InsulatedBootsDescription
+GEAR_Jeans	GAMEPLAY_Jeans	Clothing	1		one	1	0.5		warm=1;wind=0;guard=2;water=0;move=-1	GAMEPLAY_JeansDescription
+GEAR_JerrycanRusty	GAMEPLAY_JerryCan	Fire starting	3		fuel	1	0.1			GAMEPLAY_JerryCanDescription
+GEAR_KetchupChips	GAMEPLAY_KetchupChips	Food and drink	2		one	1	0.1		cal=300;calkg=3000;drink=-6	GAMEPLAY_KetchupChipsDescription
+GEAR_CookedLakeWhiteFish	GAMEPLAY_CookedLakeWhiteFish	Food and drink	2		one	1	1.2943	Weight varies	cal=496.3543;calkg=383.5;drink=-5	GAMEPLAY_CookedLakeWhiteFishDescription
+GEAR_RawLakeWhiteFish	GAMEPLAY_RawLakeWhiteFish	Food and drink	1		one	1	1.9599	Weight varies	cal=489.9679;calkg=250;drink=0	GAMEPLAY_RawLakeWhiteFishDescription
+GEAR_LampFuelFull	GAMEPLAY_LanternFuel	Fire starting	3	Lantern Fuel	fuel	1	0.1			GAMEPLAY_LanternFuelDescription
+GEAR_LeatherShoes	GAMEPLAY_LeatherShoes	Clothing	1		one	1	0.5		warm=1;wind=0.5;guard=2;water=10;move=-3	GAMEPLAY_LeatherShoesDescription
+GEAR_SkiJacket	GAMEPLAY_LightShell	Clothing	2		one	1	1		warm=1;wind=3;guard=3;water=30;move=-2	GAMEPLAY_LightShellDescription
+GEAR_Line	GAMEPLAY_Line	Materials	1		stack	1	0.01			GAMEPLAY_LineDescription
+GEAR_WoolWrap	GAMEPLAY_WoolWrap	Clothing	2		one	1	0.25		warm=1.5;wind=1;guard=1;water=30;move=-0	GAMEPLAY_WoolWrapDescription
+GEAR_MackinawJacket	GAMEPLAY_MackinawJacket	Clothing	2		one	1	1.5		warm=2.5;wind=2;guard=5;water=40;move=-3	GAMEPLAY_MackinawJacketDescription
+GEAR_MagnifyingLens	GAMEPLAY_MagnifyingLens	Fire starting	5		one	1	0.1		fire=10	GAMEPLAY_MagnifyingLensDescription
+GEAR_MapleSyrup	GAMEPLAY_MapleSyrup	Food and drink	4		one	1	0.3		cal=850;calkg=2833.3332;drink=0	GAMEPLAY_MapleSyrupDescription
+GEAR_BlueFlare	GAMEPLAY_BlueFlare	Tools	4		one	1	0.25			GAMEPLAY_BlueFlareDescription
+GEAR_QualityWinterCoat	GAMEPLAY_MarinersPeaCoat	Clothing	3		one	1	2		warm=3;wind=4;guard=7;water=75;move=-6	GAMEPLAY_MarinersPeaCoatDescription
+GEAR_MilitaryParka	GAMEPLAY_MilitaryParka	Clothing	3		one	1	2		warm=3;wind=3;guard=8;water=40;move=-5	GAMEPLAY_MilitaryParkaDescription
+GEAR_MRE	GAMEPLAY_MilitaryGradeMRE	Food and drink	5		one	1	0.5		cal=1750;calkg=3500;drink=5	GAMEPLAY_MilitaryGradeMREDescription
+GEAR_RawMeatMoose	GAMEPLAY_RawMeatMoose	Food and drink	2		one	1	1		cal=900;calkg=900;drink=0	GAMEPLAY_RawMeatMooseDescription
+GEAR_CookedMeatMoose	GAMEPLAY_CookedMeatMoose	Food and drink	3		one	1	1		cal=900;calkg=900;drink=-5	GAMEPLAY_CookedMeatMooseDescription
+GEAR_MooseHideCloak	GAMEPLAY_MooseHideCloak	Clothing	4		one	1	4		warm=3.5;wind=4;guard=20;water=90;move=-10	GAMEPLAY_MooseHideCloakDescription
+GEAR_MooseHideBag	GAMEPLAY_MooseHideBag	Clothing	4		one	1	0.25		warm=0;wind=0;guard=0;water=0;move=-0	GAMEPLAY_MooseHideBagDescription
+GEAR_GreyMotherBoots	GAMEPLAY_GreyMotherBoots	Clothing	5		one	1	1		warm=2.5;wind=2;guard=5;water=40;move=-3	GAMEPLAY_GreyMotherBootsDescription
+GEAR_Rope	GAMEPLAY_Rope	Tools	3		stack	1	5			GAMEPLAY_RopeDescription
+GEAR_MuklukBoots	GAMEPLAY_MuklukBoots	Clothing	4		one	1	1.5		warm=2.5;wind=2;guard=5;water=40;move=-3	GAMEPLAY_MuklukBootsDescription
+GEAR_Newsprint	GAMEPLAY_Newsprint	Fire starting	1		stack	1	0.1		burn=18;heat=7;fire=10	GAMEPLAY_NewsprintDescription
+GEAR_NewsprintBootStuffing	GAMEPLAY_NewsprintBootStuffing	Materials	1		one	1	0.25			GAMEPLAY_NewsprintBootStuffing
+GEAR_NewsprintInsulation	GAMEPLAY_NewsprintInsulation	Materials	1		one	1	0.25			GAMEPLAY_NewsprintInsulationDescription
+GEAR_NewsprintRoll	GAMEPLAY_NewsprintRoll	Fire starting	2		stack	1	0.1		burn=24;heat=10;fire=15	GAMEPLAY_NewsprintRollDescription
+GEAR_Nylon	GAMEPLAY_Nylon	Materials	2		stack	1	0.05			GAMEPLAY_NylonDescription
+GEAR_HeavyParka	GAMEPLAY_HeavyParka	Clothing	2		one	1	2		warm=3;wind=3;guard=5;water=20;move=-7	GAMEPLAY_HeavyParkaDescription
+GEAR_OldMansBeardHarvested	GAMEPLAY_OldMansBeard	First aid	1		stack	1	0.01			GAMEPLAY_OldMansBeardDescription
+GEAR_OldMansBeardDressing	GAMEPLAY_OldMansBeardDressing	First aid	2		stack	1	0.1			GAMEPLAY_OldMansBeardDressingDescription
+GEAR_SodaOrange	GAMEPLAY_OrangeSoda	Food and drink	2		one	1	0.25		cal=250;calkg=1000;drink=30	GAMEPLAY_OrangeSodaDescription
+GEAR_BottlePainKillers	GAMEPLAY_Painkillers	First aid	3		stack	6	0.0167			GAMEPLAY_PainkillersDescription
+GEAR_PeanutButter	GAMEPLAY_PeanutButter	Food and drink	4		one	1	0.5		cal=900;calkg=1800;drink=-5	GAMEPLAY_PeanutButterDescription
+GEAR_PinnacleCanPeaches	GAMEPLAY_PinnaclePeaches	Food and drink	2		one	1	0.5		cal=450;calkg=900;drink=20	GAMEPLAY_PinnaclePeachesDescription
+GEAR_PlaidShirt	GAMEPLAY_PlaidShirt	Clothing	1		one	1	0.25		warm=0.5;wind=0.5;guard=1;water=20;move=-0	GAMEPLAY_PlaidShirtDescription
+GEAR_CannedBeans	GAMEPLAY_PorkandBeans	Food and drink	3		one	1	0.25		cal=600;calkg=2400;drink=-5	GAMEPLAY_PorkandBeansDescription
+GEAR_BookGunsmithing	GAMEPLAY_BookGunSmithing	Books	4		one	1	0.5	Doesn't raise skills in Story		GAMEPLAY_BookGunSmithingDescription
+GEAR_BirchbarkPrepared	GAMEPLAY_BirchbarkPrepared	First aid	2		stack	1	0.05			GAMEPLAY_BirchbarkPreparedDescription
+GEAR_ReishiPrepared	GAMEPLAY_ReishiPrepared	First aid	2		stack	1	0.05			GAMEPLAY_ReishiPreparedDescription
+GEAR_RosehipsPrepared	GAMEPLAY_RosehipsPrepared	First aid	2		stack	1	0.05			GAMEPLAY_RosehipsPreparedDescription
+GEAR_Prybar	GAMEPLAY_Prybar	Tools	3		one	1	1		wear=1.6	GAMEPLAY_PrybarDescription
+GEAR_PumpkinPie	GAMEPLAY_PumpkinPie	Food and drink	5		one	1	0.5		cal=2000;calkg=4000;drink=-5	GAMEPLAY_PumpkinPieDescription
+GEAR_HighQualityTools	GAMEPLAY_QualityTools	Tools	4		one	1	0.75		mend=20;wear=2	GAMEPLAY_QualityToolsDescription
+GEAR_CookedMeatRabbit	GAMEPLAY_RabbitCooked	Food and drink	2		one	1	1		cal=450;calkg=450;drink=-5	GAMEPLAY_RabbitCookedDescription
+GEAR_RawMeatRabbit	GAMEPLAY_RabbitRaw	Food and drink	1		one	1	1		cal=500;calkg=500;drink=0	GAMEPLAY_RabbitRawDescription
+GEAR_RabbitskinHat	GAMEPLAY_RabbitskinHat	Clothing	4		one	1	0.35		warm=2;wind=1.5;guard=4;water=30;move=-0	GAMEPLAY_RabbitskinHatDescription
+GEAR_RabbitSkinMittens	GAMEPLAY_RabbitSkinMitts	Clothing	4		one	1	1		warm=2;wind=2;guard=3;water=50;move=-5	GAMEPLAY_RabbitSkinMittsDescription
+GEAR_CookedRainbowTrout	GAMEPLAY_CookedRainbowTrout	Food and drink	2		one	1	1.3066	Weight varies	cal=501.062;calkg=383.5;drink=-5	GAMEPLAY_CookedRainbowTroutDescription
+GEAR_RawRainbowTrout	GAMEPLAY_RawRainbowTrout	Food and drink	1		one	1	1.2912	Weight varies	cal=322.8081;calkg=250;drink=0	GAMEPLAY_RawRainbowTroutDescription
+GEAR_ReclaimedWoodB	GAMEPLAY_ReclaimedWood	Fire starting	1		stack	1	0.25		burn=30;heat=3;fire=-10	GAMEPLAY_ReclaimedWoodDescription
+GEAR_RecycledCan	GAMEPLAY_RecycledCan	Tools	1		one	1	0.15			GAMEPLAY_RecycledCanDescription
+GEAR_ReishiMushroom	GAMEPLAY_ReishiMushroom	First aid	1		stack	1	0.05			GAMEPLAY_ReishiMushroomDescription
+GEAR_ReishiTea	GAMEPLAY_ReishiTea	First aid	3		one	1	0.1			GAMEPLAY_ReishiTeaDescription
+GEAR_Revolver	GAMEPLAY_Revolver	Weapons	4		one	1	1.5		wear=1;clip=6;range=30	GAMEPLAY_RevolverDescription
+GEAR_RevolverAmmoSingle	GAMEPLAY_RevolverRound	Weapons	3		stack	1	0.01			GAMEPLAY_RevolverRoundDescription
+GEAR_RevolverAmmoCasing	GAMEPLAY_RevolverCasing	Materials	2		stack	1	0.005			GAMEPLAY_RevolverCasingDescription
+GEAR_RifleAmmoSingle	GAMEPLAY_RifleRound	Weapons	3		stack	1	0.02			GAMEPLAY_RifleRoundDescription
+GEAR_RifleAmmoCasing	GAMEPLAY_RifleCasing	Materials	2		stack	1	0.01			GAMEPLAY_RifleCasingDescription
+GEAR_RoseHip	GAMEPLAY_RoseHip	First aid	1		stack	1	0.01			GAMEPLAY_RoseHipDescription
+GEAR_RoseHipTea	GAMEPLAY_RoseHipTea	First aid	3		one	1	0.1			GAMEPLAY_RoseHipTeaDescription
+GEAR_BasicShoes	GAMEPLAY_RunningShoes	Clothing	1		one	1	0.5		warm=1;wind=0.5;guard=1;water=0;move=-0	GAMEPLAY_ShoesDescription
+GEAR_Crackers	GAMEPLAY_SaltyCrackers	Food and drink	3		one	1	0.1		cal=600;calkg=5999.9999;drink=-20	GAMEPLAY_SaltyCrackersDescription
+GEAR_ScrapLead	GAMEPLAY_ScrapLead	Materials	3		stack	1	0.25			GAMEPLAY_ScrapLeadDescription
+GEAR_ScrapMetal	GAMEPLAY_ScrapMetal	Materials	2		stack	1	0.2			GAMEPLAY_ScrapMetalDescription
+GEAR_KnifeScrapMetal	GAMEPLAY_KnifeScrapMetal	Tools	1		one	1	0.3		meat=12;down=75;wear=4	GAMEPLAY_KnifeScrapMetalDescription
+GEAR_SewingKit	GAMEPLAY_SewingKit	Tools	3		one	1	0.1		mend=20;wear=5	GAMEPLAY_SewingKitDescription
+GEAR_Arrow	GAMEPLAY_Arrow	Weapons	3		stack	1	0.15			GAMEPLAY_ArrowDescription
+GEAR_LightParka	GAMEPLAY_LightParka	Clothing	2		one	1	1.25		warm=2;wind=2;guard=3;water=30;move=-4	GAMEPLAY_LightParkaDescription
+GEAR_SimpleTools	GAMEPLAY_SimpleTools	Tools	3		one	1	1		mend=10;wear=3.3333	GAMEPLAY_SimpleToolsDescription
+GEAR_SkiBoots	GAMEPLAY_SkiBoots	Clothing	3		one	1	4		warm=3;wind=4;guard=10;water=30;move=-20	GAMEPLAY_SkiBootsDescription
+GEAR_SkiGloves	GAMEPLAY_SkiGloves	Clothing	2		one	1	0.5		warm=1;wind=1;guard=3;water=30;move=-1	GAMEPLAY_SkiGlovesDescription
+GEAR_DownSkiJacket	GAMEPLAY_SyntheticParka	Clothing	2		one	1	1		warm=2;wind=2;guard=3;water=30;move=-2	GAMEPLAY_SyntheticParkaDescription
+GEAR_BookRevolverFirearm	GAMEPLAY_BookRevolverFirearm	Books	4		one	1	0.5	Doesn't raise skills in Story		GAMEPLAY_BookRevolverFirearmDescription
+GEAR_CookedSmallMouthBass	GAMEPLAY_CookedSmallMouthBass	Food and drink	3		one	1	3.1626	Weight varies	cal=1437.4071;calkg=454.5;drink=-5	GAMEPLAY_CookedSmallMouthBassDescription
+GEAR_RawSmallMouthBass	GAMEPLAY_RawSmallMouthBass	Food and drink	1		one	1	1.8131	Weight varies	cal=543.9232;calkg=300;drink=0	GAMEPLAY_RawSmallMouthBassDescription
+GEAR_Snare	GAMEPLAY_Snare	Tools	2		one	1	0.3			GAMEPLAY_SnareDescription
+GEAR_InsulatedPants	GAMEPLAY_InsulatedPants	Clothing	4		one	1	1		warm=2.5;wind=2;guard=5;water=50;move=-5	GAMEPLAY_InsulatedPantsDescription
+GEAR_InsulatedVest	GAMEPLAY_SyntheticVest	Clothing	1		one	1	0.5		warm=0.5;wind=0.5;guard=1;water=5;move=-0	GAMEPLAY_SyntheticVestDescription
+GEAR_CottonSocks	GAMEPLAY_CottonSocks	Clothing	1		one	1	0.1		warm=0.25;wind=0;guard=0;water=0;move=-0	GAMEPLAY_CottonSocksDescription
+GEAR_PaperStack	GAMEPLAY_PaperStack	Fire starting	1		stack	1	0.1		burn=18;heat=7;fire=10	GAMEPLAY_PaperStackDescription
+GEAR_SodaGrape	GAMEPLAY_GrapeSoda	Food and drink	2		one	1	0.25		cal=250;calkg=1000;drink=30	GAMEPLAY_GrapeSodaDescription
+GEAR_BookArchery	GAMEPLAY_BookArchery	Books	4		one	1	0.5	Doesn't raise skills in Story		GAMEPLAY_BookArcheryDescription
+GEAR_Stick	GAMEPLAY_Stick	Fire starting	1		stack	1	0.15		burn=7.8;heat=1;fire=10	GAMEPLAY_StickDescription
+GEAR_Stone	GAMEPLAY_Stone	Weapons	1		stack	1	0.15			GAMEPLAY_StoneDescription
+GEAR_KeroseneLampB	GAMEPLAY_StormLantern	Tools	4		one	1	1		wear=2	GAMEPLAY_StormLanternDescription
+GEAR_StumpRemover	GAMEPLAY_StumpRemover	Materials	3		one	1	0.75			GAMEPLAY_StumpRemoverDescription
+GEAR_Soda	GAMEPLAY_SummitSoda	Food and drink	2		one	1	0.25		cal=250;calkg=1000;drink=30	GAMEPLAY_SummitSodaDescription
+GEAR_Bow	GAMEPLAY_Bow	Weapons	5		one	1	0.5		wear=2	GAMEPLAY_BowDescription
+GEAR_BookFireStarting	GAMEPLAY_BookFireStarting	Books	4		one	1	0.5	Doesn't raise skills in Story		GAMEPLAY_BookFireStartingDescription
+GEAR_FleeceSweater	GAMEPLAY_CrewneckSweater	Clothing	1		one	1	0.25		warm=0.5;wind=1;guard=2;water=10;move=-0	GAMEPLAY_CrewneckSweaterDescription
+GEAR_TeeShirt	GAMEPLAY_TeeShirt	Clothing	1		one	1	0.25		warm=0.5;wind=0;guard=0;water=0;move=-0	GAMEPLAY_TeeShirtDescription
+GEAR_BookIceFishing	GAMEPLAY_BookIceFishing	Books	4		one	1	0.5	Doesn't raise skills in Story		GAMEPLAY_BookIceFishingDescription
+GEAR_LongUnderwear	GAMEPLAY_CottonLongUnderwear	Clothing	2		one	1	0.25		warm=1;wind=0;guard=0;water=20;move=-0	GAMEPLAY_CottonLongUnderwearDescription
+GEAR_HeavyWoolSweater	GAMEPLAY_HeavyWoolSweater	Clothing	3		one	1	0.5		warm=1.5;wind=1;guard=3;water=30;move=-1	GAMEPLAY_HeavyWoolSweaterDescription
+GEAR_WoolSweater	GAMEPLAY_ThinWoolSweater	Clothing	2		one	1	0.25		warm=1;wind=0.5;guard=2;water=20;move=-0	GAMEPLAY_ThinWoolSweaterDescription
+GEAR_CoffeeTin	GAMEPLAY_CoffeeTin	Food and drink	3		stack	5	0.01			GAMEPLAY_CoffeeTinDescription
+GEAR_CannedSardines	GAMEPLAY_TinofSardines	Food and drink	3		one	1	0.1		cal=300;calkg=3000;drink=5	GAMEPLAY_TinofSardinesDescription
+GEAR_Tinder	GAMEPLAY_TinderPlug	Fire starting	1		stack	1	0.05		burn=1.2;heat=5;fire=5	GAMEPLAY_TinderPlugDescription
+GEAR_TomatoSoupCan	GAMEPLAY_TomatoSoupCan	Food and drink	2		one	1	0.25		cal=300;calkg=1200;drink=10	GAMEPLAY_TomatoSoupCanDescription
+GEAR_Torch	GAMEPLAY_Torch	Fire starting	2		one	1	0.3		burn=10.2;heat=1;fire=10	GAMEPLAY_TorchDescription
+GEAR_BasicBoots	GAMEPLAY_HikingBoots	Clothing	2		one	1	1		warm=1;wind=1;guard=5;water=30;move=-3	GAMEPLAY_BasicBootsDescription
+GEAR_DownParka	GAMEPLAY_DownParka	Clothing	2		one	1	1		warm=2.5;wind=2;guard=2;water=10;move=-2	GAMEPLAY_DownParkaDescription
+GEAR_CookedMeatDeer	GAMEPLAY_VenisonCooked	Food and drink	3		one	1	1		cal=800;calkg=800;drink=-5	GAMEPLAY_VenisonCookedDescription
+GEAR_RawMeatDeer	GAMEPLAY_VenisonRaw	Food and drink	2		one	1	1		cal=900;calkg=900;drink=0	GAMEPLAY_VenisonRawDescription
+GEAR_WaterSupplyPotable	GAMEPLAY_WaterPotable	Food and drink	2	Water (Potable)	water	1	0			GAMEPLAY_WaterPotableDescription
+GEAR_WaterPurificationTablets	GAMEPLAY_WaterPurificationTablets	First aid	2		stack	4	0.0625			GAMEPLAY_WaterPurificationTabletsDescription
+GEAR_SharpeningStone	GAMEPLAY_SharpeningStone	Tools	4		one	1	0.1		mend=20;wear=5	GAMEPLAY_SharpeningStoneDescription
+GEAR_BookCooking	GAMEPLAY_BookCooking	Books	4		one	1	0.5	Doesn't raise skills in Story		GAMEPLAY_BookCookingDescription
+GEAR_BasicWinterCoat	GAMEPLAY_Windbreaker	Clothing	2		one	1	0.5		warm=0.5;wind=3;guard=1;water=50;move=-0	GAMEPLAY_WindbreakerDescription
+GEAR_CookedMeatWolf	GAMEPLAY_WolfMeatCooked	Food and drink	1		one	1	1		cal=700;calkg=700;drink=-10	GAMEPLAY_WolfMeatCookedDescription
+GEAR_RawMeatWolf	GAMEPLAY_WolfMeatRaw	Food and drink	1		one	1	1		cal=800;calkg=800;drink=0	GAMEPLAY_WolfMeatRawDescription
+GEAR_WolfSkinCape	GAMEPLAY_WolfSkinCape	Clothing	3		one	1	3		warm=4;wind=4;guard=12;water=60;move=-15	GAMEPLAY_WolfSkinCapeDescription
+GEAR_WoodMatches	GAMEPLAY_WoodMatches	Fire starting	3		stack	12	0.0083		fire=10	GAMEPLAY_WoodMatchesDescription
+GEAR_EarMuffs	GAMEPLAY_EarMuffs	Clothing	2		one	1	0.25		warm=1;wind=0.5;guard=1;water=20;move=-0	GAMEPLAY_EarMuffsDescription
+GEAR_LongUnderwearWool	GAMEPLAY_WoolLongUnderwear	Clothing	4		one	1	0.5		warm=2;wind=0;guard=1;water=35;move=-0	GAMEPLAY_WoolLongUnderwearDescription
+GEAR_Mittens	GAMEPLAY_WoolMittens	Clothing	2		one	1	0.1		warm=1;wind=0.5;guard=1;water=20;move=-0	GAMEPLAY_MittensDescription
+GEAR_BasicWoolScarf	GAMEPLAY_BasicWoolScarf	Clothing	2		one	1	0.1		warm=1;wind=0.5;guard=1;water=20;move=-0	GAMEPLAY_BasicWoolScarfDescription
+GEAR_WoolShirt	GAMEPLAY_WoolShirt	Clothing	2		one	1	0.25		warm=1;wind=0.5;guard=2;water=40;move=-0	GAMEPLAY_WoolShirtDescription
+GEAR_WoolSocks	GAMEPLAY_WoolSocks	Clothing	2		one	1	0.25		warm=0.5;wind=0;guard=0;water=20;move=-0	GAMEPLAY_WoolSocksDescription
+GEAR_Toque	GAMEPLAY_Toque	Clothing	4		one	1	0.25		warm=2;wind=1;guard=2;water=30;move=-0	GAMEPLAY_ToqueDescription
+GEAR_WorkBoots	GAMEPLAY_WorkBoots	Clothing	2		one	1	1.5		warm=2;wind=1;guard=7;water=5;move=-10	GAMEPLAY_WorkBootsDescription
+GEAR_WorkGloves	GAMEPLAY_WorkGloves	Clothing	2		one	1	0.25		warm=1;wind=0.5;guard=4;water=0;move=-2	GAMEPLAY_WorkGlovesDescription
+GEAR_WorkPants	GAMEPLAY_WorkPants	Clothing	2		one	1	1.5		warm=1.5;wind=1;guard=8;water=10;move=-3	GAMEPLAY_WorkPantsDescription

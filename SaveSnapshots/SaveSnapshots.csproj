@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <AssemblyName>SaveSnapshots</AssemblyName>
+    <RootNamespace>SaveSnapshots</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable><NoWarn>CS8632;CS8669</NoWarn>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <GenerateTargetFrameworkAttribute>false</GenerateTargetFrameworkAttribute>
+    <DebugType>none</DebugType>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(MelonDir)/MelonLoader.dll" Private="false" />
+    <Reference Include="$(MelonDir)/0Harmony.dll" Private="false" />
+    <Compile Remove="test/**" />
+  </ItemGroup>
+</Project>

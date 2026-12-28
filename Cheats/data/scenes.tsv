@@ -1,0 +1,16 @@
+#scene	name_loc_id	has_map
+BlackrockPrisonZone	SCENENAME_BlackrockPrisonZone	0
+BlackrockRegion	SCENENAME_BlackrockRegion	1
+CrashMountainRegion	SCENENAME_CrashMountainRegion	1
+Dam	SCENENAME_CarterHydroDam	0
+DamCaveTransitionZone	SCENENAME_DamCaveTransitionZone	0
+DamRiverTransitionZoneB	SCENENAME_DamRiver	1
+DamTransitionZone	SCENENAME_DamTransitionZone	0
+HighwayMineTransitionZone	SCENENAME_HighwayMineTransitionZone	0
+LakeRegion	SCENENAME_MysteryLake	1
+MarshRegion	SCENENAME_Marsh	1
+MineTransitionZone	SCENENAME_Mine	0
+MountainTownRegion	SCENENAME_MountainTownRegion	1
+RavineTransitionZone	SCENENAME_Ravine	1
+RuralRegion	SCENENAME_RuralRegion	1
+TracksRegion	SCENENAME_TracksRegionStory	1

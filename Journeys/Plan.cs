@@ -1,0 +1,185 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using Il2Cpp;
+using MapMarkers;
+using UnityEngine;
+
+namespace Journeys;
+
+/// <summary>
+/// Gets a road ready to be walked: the ground under each step, checked with the same rules it was found with, and how
+/// close wolves live to it. Done a little in each frame while you look at the map.
+/// </summary>
+internal sealed class Plan
+{
+    private readonly List<Spot> corners;
+    private readonly RoadGround ground;
+    private readonly List<Bounds> thinIce = new();
+    private readonly Stopwatch watch = new();
+    private readonly float radius, height, step;
+    private readonly int solid;
+    private int corner = 1, part;
+    private float y;
+    private bool walked;
+
+    public readonly object Source;
+    public readonly Trail Trail = new();
+    public readonly List<HuntingGround> Grounds;
+    public readonly List<float> Closeness = new(); // for each piece of road
+    public readonly Vector2 Goal;
+    public readonly float ShortBy;
+    public float Radius => radius;
+    public int Solid => solid;
+    public bool Ready { get; private set; }
+    public bool Ice { get; private set; }     // the road is cut off at thin ice
+    public string Trouble { get; private set; } = "";
+    public bool AnyWolves => Grounds.Count > 0;
+    public string Scene { get; }
+
+    public Plan(object source, List<Spot> corners, Vector2 goal, float shortBy)
+    {
+        (Source, this.corners, Goal, ShortBy, Scene) = (source, corners, goal, shortBy, GameManager.m_ActiveScene);
+        GameObject you = GameManager.GetPlayerObject();
+        CharacterController body = you.GetComponent<CharacterController>() ?? throw new InvalidOperationException("No body to move.");
+        // the same numbers as in Road.cs of Map Markers
+        radius = Mathf.Max(0.27f, body.radius * 0.9f);
+        height = Mathf.Max(1.2f, body.height);
+        step = Mathf.Clamp(body.stepOffset, 0.2f, 0.6f);
+        float steep = Mathf.Clamp(body.slopeLimit, 20f, 50f) - 3f;
+        int own = you.layer;
+        for (int i = 0; i < 32; i++)
+        {
+            if (i != own && i != vp_Layer.Player && i != vp_Layer.NPC && i != vp_Layer.Gear && !Physics.GetIgnoreLayerCollision(own, i))
+                solid |= 1 << i;
+        }
+        var fragile = GameManager.GetIceCrackingManager()?.m_IceFallTriggers;
+        for (int i = 0; fragile != null && i < fragile.Count; i++)
+        {
+            Collider? area = fragile[i] != null && fragile[i].isActiveAndEnabled ? fragile[i].GetComponent<Collider>() : null;
+            if (area != null)
+                thinIce.Add(area.bounds);
+        }
+        ground = new RoadGround(corners[0].X, corners[0].Z, step, steep, Look, Blocked);
+        y = corners[0].Y;
+        Trail.Add(corners[0]);
+        Grounds = Wolves.Grounds();
+    }
+
+    public bool Look(float x, float top, float z, float deep, out float y, out float flat)
+    {
+        bool any = Physics.Raycast(new Vector3(x, top, z), Vector3.down, out RaycastHit hit, deep, solid, QueryTriggerInteraction.Ignore);
+        y = any ? hit.point.y : 0f;
+        flat = any ? hit.normal.y : 0f;
+        return any;
+    }
+
+    private bool Blocked(float x, float y, float z)
+    {
+        float low = y + step + radius, high = Mathf.Max(low + 0.05f, y + height - radius);
+        return Physics.CheckCapsule(new Vector3(x, low, z), new Vector3(x, high, z), radius, solid, QueryTriggerInteraction.Ignore);
+    }
+
+    private bool OnIce(float x, float y, float z)
+    {
+        foreach (Bounds b in thinIce)
+        {
+            if (x >= b.min.x - 1f && x <= b.max.x + 1f && z >= b.min.z - 1f && z <= b.max.z + 1f && y >= b.min.y - 1f && y <= b.max.y + 1f)
+                return true;
+        }
+        return false;
+    }
+
+    public void Work(float milliseconds)
+    {
+        if (Ready)
+            return;
+        watch.Restart();
+        long until = (long)(milliseconds * Stopwatch.Frequency / 1000f);
+        while (!Ready && watch.ElapsedTicks < until)
+        {
+            if (!walked)
+                Walk();
+            else if (Closeness.Count * Hazards.Piece < Trail.Length)
+            {
+                int near = 0;
+                Spot at = Trail.At((Closeness.Count + 0.5f) * Hazards.Piece, ref near);
+                Hazards.Closest(Grounds, at.X, at.Z, out float close);
+                Closeness.Add(close);
+            }
+            else
+                Ready = true;
+        }
+    }
+
+    /// <summary>One step of half a metre at most, the way the road was tried when it was found.</summary>
+    private void Walk()
+    {
+        if (corner >= corners.Count)
+        {
+            walked = true;
+            return;
+        }
+        Spot a = corners[corner - 1], b = corners[corner];
+        float dx = b.X - a.X, dz = b.Z - a.Z, length = MathF.Sqrt(dx * dx + dz * dz);
+        int parts = Math.Max(1, (int)MathF.Ceiling(length / 0.5f - 0.001f));
+        part++;
+        float x = a.X + dx * part / parts, z = a.Z + dz * part / parts;
+        Spot from = Trail[Trail.Count - 1];
+        if (!ground.Walk(new Step3(from.X, y, from.Z), x, z, out float next) && !Around(from, dx / MathF.Max(length, 0.001f), dz / MathF.Max(length, 0.001f), ref x, ref z, out next))
+        {
+            Trouble = $"the road stops being walkable at {x:0.0}, {y:0.0}, {z:0.0} (no ground {ground.NoGround}, steep {ground.TooSteep}, high {ground.TooHigh}, no room {ground.NoRoom}; there: {Standing(x, y, z)})";
+            walked = true;
+            return;
+        }
+        if (OnIce(x, next, z))
+        {
+            (Ice, walked) = (true, true);
+            return;
+        }
+        y = next;
+        Trail.Add(new Spot(x, y, z));
+        if (part >= parts)
+            (corner, part) = (corner + 1, 0);
+    }
+
+    /// <summary>Past something that stands in the way, by a step to the side. The same rules hold for that step.</summary>
+    private bool Around(Spot from, float dx, float dz, ref float x, ref float z, out float next)
+    {
+        foreach (float side in Sides)
+        {
+            float toX = x - dz * side, toZ = z + dx * side;
+            if (!ground.Walk(new Step3(from.X, y, from.Z), toX, toZ, out next))
+                continue;
+            (x, z) = (toX, toZ);
+            Sidesteps++;
+            return true;
+        }
+        next = 0f;
+        return false;
+    }
+
+    private static readonly float[] Sides = { 0.2f, -0.2f, 0.45f, -0.45f, 0.8f, -0.8f };
+    public int Sidesteps { get; private set; }
+
+    /// <summary>What stands at a spot, for the log.</summary>
+    private string Standing(float x, float y, float z)
+    {
+        float low = y + step + radius, high = Mathf.Max(low + 0.05f, y + height - radius);
+        var there = Physics.OverlapCapsule(new Vector3(x, low, z), new Vector3(x, high, z), radius, solid, QueryTriggerInteraction.Ignore);
+        return there == null || there.Length == 0 ? "nothing" : $"{there[0].name}, layer {there[0].gameObject.layer}";
+    }
+
+    /// <summary>The place on the road that is next to you and that you can step to, or less than 0.</summary>
+    public float Join(Vector3 feet)
+    {
+        for (int i = 0; i < Trail.Count && Trail.Along(i) < 12f; i++)
+        {
+            Spot at = Trail[i];
+            float away = new Vector2(at.X - feet.x, at.Z - feet.z).magnitude;
+            if (away < 0.3f || ground.Walk(new Step3(feet.x, feet.y, feet.z), at.X, at.Z, out float there) && MathF.Abs(there - at.Y) < 0.6f)
+                return Trail.Along(i);
+        }
+        return -1f;
+    }
+}

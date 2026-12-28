@@ -1,0 +1,8 @@
+<Project>
+  <!-- Point Wintermute at your own Story mode folder, here or with: dotnet build -p:Wintermute="..." -->
+  <PropertyGroup>
+    <Wintermute Condition="'$(Wintermute)' == ''">C:\Program Files (x86)\Steam\steamapps\common\TheLongDark\tld_dlc\wintermute</Wintermute>
+    <MelonDir Condition="'$(MelonDir)' == ''">$(Wintermute)\MelonLoader\net6</MelonDir>
+    <GameDir Condition="'$(GameDir)' == ''">$(Wintermute)\MelonLoader\Il2CppAssemblies</GameDir>
+  </PropertyGroup>
+</Project>

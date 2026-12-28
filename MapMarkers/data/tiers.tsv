@@ -1,0 +1,583 @@
+#gear	category	tier	name	subkind
+GEAR_HomeMadeSoup2	Food and drink	4	Home-made Soup	
+GEAR_HomeMadeSoup3	Food and drink	4	Home-made Soup	
+GEAR_Accelerant	Fire starting	3	Accelerant	
+GEAR_AccelerantGunpowder	Fire starting	3	Gunpowder	
+GEAR_AccelerantKerosene	Fire starting	3	Accelerant	
+GEAR_AccelerantMedium	Fire starting	3	Accelerant	
+GEAR_AirlineFoodChick	Food and drink	3	Airline Food - Chicken	
+GEAR_AirlineFoodVeg	Food and drink	3	Airline Food - Vegetarian	
+GEAR_Arrow	Tools	3	Simple Arrow	
+GEAR_ArrowHead	Materials	3	Arrowhead	
+GEAR_ArrowShaft	Materials	2	Arrow Shaft	
+GEAR_AstridBackPack_hangar	Special	0	Astrid's Backpack	quest
+GEAR_AstridBoots	Clothing	2	Astrid's Boots	
+GEAR_AstridGloves	Clothing	1	Astrid's Gloves	
+GEAR_AstridJacket	Clothing	2	Astrid's Jacket	
+GEAR_AstridJeans	Clothing	1	Astrid's Jeans	
+GEAR_AstridSweater	Clothing	1	Astrid's Sweater	
+GEAR_AstridToque	Clothing	3	Astrid's Toque	
+GEAR_AuroraHatchCode	Special	0	Aurora Hatch Door Entry Code	key
+GEAR_AuroraObservationNote	Special	0	Aurora Observations	note
+GEAR_BackerNote1A	Special	0	A Note Left Behind	collectible
+GEAR_BackerNote1B	Special	0	A Note Left Behind	collectible
+GEAR_BackerNote1C	Special	0	A Note Left Behind	collectible
+GEAR_BackerNote2A	Special	0	A Note Left Behind	collectible
+GEAR_BackerNote2B	Special	0	A Note Left Behind	collectible
+GEAR_BackerNote2C	Special	0	A Note Left Behind	collectible
+GEAR_BackerNote3A	Special	0	A Note Left Behind	collectible
+GEAR_BackerNote3B	Special	0	A Note Left Behind	collectible
+GEAR_BackerNote3C	Special	0	A Note Left Behind	collectible
+GEAR_BackerNote4A	Special	0	A Note Left Behind	collectible
+GEAR_BackerNote4B	Special	0	A Note Left Behind	collectible
+GEAR_BackerNote4C	Special	0	A Note Left Behind	collectible
+GEAR_Balaclava	Clothing	4	Balaclava	
+GEAR_BallisticVest	Clothing	3	Ballistic Vest	
+GEAR_BankManagerHouseKey	Special	0	Bank Manager's House Key	key
+GEAR_BankVaultCode	Special	0	Bank Vault Code	key
+GEAR_BarkTinder	Fire starting	1	Birch Bark	
+GEAR_BaseballCap	Clothing	1	Baseball Cap	
+GEAR_BasicBoots	Clothing	2	Trail Boots	
+GEAR_BasicGloves	Clothing	1	Driving Gloves	
+GEAR_BasicShoes	Clothing	1	Running Shoes	
+GEAR_BasicWinterCoat	Clothing	2	Windbreaker	
+GEAR_BasicWoolHat	Clothing	2	Cotton Toque	
+GEAR_BasicWoolScarf	Clothing	2	Wool Scarf	
+GEAR_BearEar	Special	0	The Old Bear's Ear	quest
+GEAR_BearHide	Materials	4	Fresh Black Bear Hide	
+GEAR_BearHideDried	Materials	5	Cured Black Bear Hide	
+GEAR_BearQuarter	Food and drink	3	Bear Quarter	
+GEAR_BearSkinBedRoll	Tools	5	Bear Skin Bedroll	
+GEAR_BearSkinCoat	Clothing	5	Bearskin Coat	
+GEAR_BearSpear	Tools	4	Bear Spear	
+GEAR_BearSpearBroken	Materials	2	Broken Bear Spear	
+GEAR_BearSpearBrokenStory	Special	0	Broken Bear Spear	quest
+GEAR_BearSpearRelic	Special	0	Bear Spear Relic	quest
+GEAR_BearSpearStory	Special	0	Bear Spear	quest
+GEAR_BedRoll	Tools	3	Bedroll	
+GEAR_BeefJerky	Food and drink	3	Beef Jerky	
+GEAR_BirchSapling	Materials	1	Green Birch Sapling	
+GEAR_BirchSaplingDried	Materials	2	Cured Birch Sapling	
+GEAR_BirchbarkPrepared	First aid	2	Prepared Birch Bark	
+GEAR_BirchbarkTea	First aid	3	Birch Bark Tea	
+GEAR_BlackrockAdminNote	Special	0	Page	note
+GEAR_BlackrockAmmoRoomNote	Special	0	Blackrock Memo	note
+GEAR_BlackrockCodeNote	Special	0	Handwritten Note	note
+GEAR_BlackrockConvictNote1	Special	0	Blood Stained-Convict Note	note
+GEAR_BlackrockConvictNote2	Special	0	Convict Note	note
+GEAR_BlackrockConvictNote3	Special	0	Convict Cache Directions	note
+GEAR_BlackrockMemo	Special	0	Blackrock Penitentiary Memo	note
+GEAR_BlackrockSecurityNote	Special	0	Note	note
+GEAR_BlackrockTowerNote	Special	0	Note	note
+GEAR_BlueFlare	Tools	4	Marine Flare	
+GEAR_BoltCutters	Tools	4	Bolt Cutters	
+GEAR_BookA	Fire starting	2	Book	
+GEAR_BookArchery	Tools	4	Stay On Target	
+GEAR_BookB	Fire starting	2	Book	
+GEAR_BookBopen	Fire starting	2	Book	
+GEAR_BookC	Fire starting	2	Book	
+GEAR_BookCarcassHarvesting	Tools	4	Field Dressing Your Kill, Vol. I	
+GEAR_BookCooking	Tools	4	Wilderness Kitchen	
+GEAR_BookD	Fire starting	2	Book	
+GEAR_BookE	Fire starting	2	Book	
+GEAR_BookEopen	Fire starting	2	Book	
+GEAR_BookF	Fire starting	2	Book	
+GEAR_BookFireStarting	Tools	4	Survive the Outdoors!	
+GEAR_BookFopen	Fire starting	2	Book	
+GEAR_BookG	Fire starting	2	Book	
+GEAR_BookGunsmithing	Tools	4	Practical Gunsmithing	
+GEAR_BookH	Fire starting	2	Book	
+GEAR_BookHopen	Fire starting	2	Book	
+GEAR_BookI	Fire starting	2	Book	
+GEAR_BookIceFishing	Tools	4	The Frozen Angler	
+GEAR_BookLabE_01	Fire starting	2	Book	
+GEAR_BookLabE_02	Fire starting	2	Book	
+GEAR_BookLabE_03	Fire starting	2	Book	
+GEAR_BookLabE_Open_01	Fire starting	2	Book	
+GEAR_BookManual	Fire starting	2	Book	
+GEAR_BookMending	Tools	4	A Sewing Primer	
+GEAR_BookRevolverFirearm	Tools	4	Small Arms Handbook	
+GEAR_BookRifleFirearm	Tools	4	Frontier Shooting Guide	
+GEAR_BookRifleFirearmAdvanced	Tools	4	Advanced Guns Guns Guns!	
+GEAR_BookTallTalesFishing	Special	0	Local Legends - The Big One	collectible
+GEAR_BookTallTalesGlowCave	Special	0	Local Legends - The Lost Cave	collectible
+GEAR_BookTallTalesStag	Special	0	Local Legends - Ghost Stag	collectible
+GEAR_BookTallTalesYeti	Special	0	Local Legends - Sasquatch	collectible
+GEAR_BottleAntibiotics	First aid	4	Antibiotics	
+GEAR_BottleHydrogenPeroxide	First aid	3	Antiseptic	
+GEAR_BottlePainKillers	First aid	3	Painkillers	
+GEAR_Bow	Tools	5	Survival Bow	
+GEAR_Brand	Fire starting	1	Brand	
+GEAR_BrokenArrow	Materials	1	Broken Arrow	
+GEAR_BrokenRifle	Special	0	Jeremiah's Broken Rifle	quest
+GEAR_Bullet	Materials	3	Bullet	
+GEAR_CacheNote_ChurchMarshDir	Special	0	Milton Hidden Cache Note	note
+GEAR_CampOfficeCollectible	Special	0	Park Notice	collectible
+GEAR_CanOpener	Tools	2	Can Opener	
+GEAR_CandyBar	Food and drink	2	Candy Bar	
+GEAR_CannedBeans	Food and drink	3	Pork and Beans	
+GEAR_CannedSardines	Food and drink	3	Tin of Sardines	
+GEAR_CanneryCodeNote	Special	0	Communication Report	note
+GEAR_CanneryMemo	Special	0	Cannery Memo	note
+GEAR_CannerySurvivalPath	Special	0	The Technician's Notebook	note
+GEAR_CanyonClimbersCaveNote	Special	0	Notebook Page	note
+GEAR_CanyonDeadClimberNote	Special	0	Notebook page	note
+GEAR_CanyonFishingHutJournal	Special	0	Diary Page	note
+GEAR_CanyonMinersNote	Special	0	Mining log page	note
+GEAR_CarBattery	Materials	1	Car Battery	
+GEAR_CargoPants	Clothing	2	Cargo Pants	
+GEAR_CashBundle	Fire starting	1	Cash	
+GEAR_CattailPlant	Food and drink	2	Cat Tail Plant	
+GEAR_CattailStalk	Food and drink	2	Cat Tail Stalk	
+GEAR_CattailTinder	Fire starting	1	Cat Tail Head	
+GEAR_CaveCacheNote	Special	0	Cave Hidden Cache Note	note
+GEAR_Charcoal	Fire starting	1	Charcoal	
+GEAR_ChurchHymn	Special	0	Hymnal	note
+GEAR_ChurchNoteEP1	Special	0	Pastor's Note	note
+GEAR_ClimbersJournal	Special	0	Climber's Journal Page	note
+GEAR_ClimbingSocks	Clothing	4	Climbing Socks	
+GEAR_Cloth	Materials	2	Cloth	
+GEAR_ClothSheet	Materials	2	Cloth Sheet	
+GEAR_Coal	Fire starting	3	Coal	
+GEAR_CoffeeCup	Food and drink	2	Cup of Coffee	
+GEAR_CoffeeTin	Food and drink	3	Tin of Coffee	
+GEAR_CombatBoots	Clothing	2	Combat Boots	
+GEAR_CombatPants	Clothing	3	Combat Pants	
+GEAR_CompressionBandage	First aid	3	Compression Bandage	
+GEAR_CondensedMilk	Food and drink	4	Condensed Milk	
+GEAR_ConvictCorpseNote	Special	0	Convict Journal Entry	note
+GEAR_CookedBigMouthBass_TallTales	Food and drink	3	Big Bass (Cooked)	
+GEAR_CookedCohoSalmon	Food and drink	3	Coho Salmon (Cooked)	
+GEAR_CookedLakeWhiteFish	Food and drink	2	Lake Whitefish (Cooked)	
+GEAR_CookedMeatBear	Food and drink	3	Bear Meat (Cooked)	
+GEAR_CookedMeatDeer	Food and drink	3	Venison (Cooked)	
+GEAR_CookedMeatMoose	Food and drink	3	Moose Meat (Cooked)	
+GEAR_CookedMeatRabbit	Food and drink	2	Rabbit (Cooked)	
+GEAR_CookedMeatWolf	Food and drink	1	Wolf Meat (Cooked)	
+GEAR_CookedRainbowTrout	Food and drink	2	Rainbow Trout (Cooked)	
+GEAR_CookedSmallMouthBass	Food and drink	3	Smallmouth Bass (Cooked)	
+GEAR_CookingPot	Tools	3	Cooking Pot	
+GEAR_CookingPotDummy	Tools	1	Cooking Pot	
+GEAR_CottonHoodie	Clothing	1	Hoodie	
+GEAR_CottonScarf	Clothing	1	Cotton Scarf	
+GEAR_CottonShirt	Clothing	1	Dress Shirt	
+GEAR_CottonSocks	Clothing	1	Sports Socks	
+GEAR_CottonSocksStart	Clothing	1	Sports Socks	
+GEAR_CowichanSweater	Clothing	4	Cowichan Sweater	
+GEAR_Crackers	Food and drink	3	Salty Crackers	
+GEAR_Crampons	Clothing	4	Crampons	
+GEAR_CrowFeather	Materials	1	Crow Feather	
+GEAR_DamCollectible1	Special	0	Carter Hydro Dam -- Safety & Shutdown Notice	collectible
+GEAR_DamControlRoomCodeNote	Special	0	Dam Control Room Code	note
+GEAR_DamElevatorNotice	Special	0	Elevator Maintenance Note	note
+GEAR_DamExitCodeNote	Special	0	Maintenance Crew Note	note
+GEAR_DamFenceKey	Special	0	Carter Hydro Staging Area Gate Key	key
+GEAR_DamGarbageLetter	Special	0	Trash Can Letter	note
+GEAR_DamLockerKey	Special	0	Aid Station Medical Locker Key	key
+GEAR_DamOfficeKey	Special	0	Admin Office Key	key
+GEAR_DamTrailerBCrewNote	Special	0	Breyerhouse Winter Crew Warning	note
+GEAR_DarkwalkerDiary1	Special	0	Diary Page	collectible
+GEAR_DarkwalkerDiary10	Special	0	Diary Page	collectible
+GEAR_DarkwalkerDiary11	Special	0	On the Nature of Darkwalkers	collectible
+GEAR_DarkwalkerDiary2	Special	0	Diary Page	collectible
+GEAR_DarkwalkerDiary3	Special	0	Diary Page	collectible
+GEAR_DarkwalkerDiary4	Special	0	Diary Page	collectible
+GEAR_DarkwalkerDiary5	Special	0	Diary Page	collectible
+GEAR_DarkwalkerDiary6	Special	0	Diary Page	collectible
+GEAR_DarkwalkerDiary7	Special	0	Diary Page	collectible
+GEAR_DarkwalkerDiary8	Special	0	Diary Page	collectible
+GEAR_DarkwalkerDiary9	Special	0	Diary Page	collectible
+GEAR_DarkwalkerID	Special	0	ID: Naomi Moore	collectible
+GEAR_DeadmanNote1	Special	0	Memento Mori 1	collectible
+GEAR_DeadmanNote2	Special	0	Memento Mori 2	collectible
+GEAR_DeadmanNote3	Special	0	Memento Mori 3	collectible
+GEAR_DeadmanNote4	Special	0	Memento Mori 4	collectible
+GEAR_DeadmanNote5	Special	0	Memento Mori 5	collectible
+GEAR_DeerSkinBoots	Clothing	4	Deerskin Boots	
+GEAR_DeerSkinPants	Clothing	4	Deerskin Pants	
+GEAR_Detonator	Special	0	Detonators	quest
+GEAR_DogFood	Food and drink	2	Dog Food	
+GEAR_DownParka	Clothing	2	Urban Parka	
+GEAR_DownSkiJacket	Clothing	2	Ski Jacket	
+GEAR_DownVest	Clothing	1	Down Vest	
+GEAR_DustingSulfur	Materials	3	Dusting Sulfur	
+GEAR_EP3_JoplinBunkerNote	Special	0	Joplin's Journal, Part One	note
+GEAR_EP3_JoplinBunkerNote2	Special	0	Joplin's Journal, Part Two	note
+GEAR_EP3_JoplinCacheNote	Special	0	Forest Talker Bunker Memo	note
+GEAR_EP3_PatientHistory01	Special	0	Blood Soaked Note	note
+GEAR_EP3_PatientHistory02	Special	0	Blood Soaked Note	note
+GEAR_EP3_PatientHistory03	Special	0	Blood Soaked Note	note
+GEAR_EP3_PatientHistory04	Special	0	Blood Soaked Note	note
+GEAR_EP3_PatientHistory05	Special	0	Blood Soaked Note	note
+GEAR_EP3_PatientHistory06	Special	0	Blood Soaked Note	note
+GEAR_EP4_InfirmaryMeds	Special	0	Blackrock infirmary medication	quest
+GEAR_EP4_RooftopKey	Special	0	Admin Office Key	key
+GEAR_EarMuffs	Clothing	2	Wool Ear Wrap	
+GEAR_ElevatorCrank	Special	0	Elevator Crank	quest
+GEAR_ElevatorParts	Special	0	Replacement Fuse	quest
+GEAR_ElevatorPartsDead	Special	0	Burned Out Fuse	quest
+GEAR_EmergencyKitNote	Special	0	Emergency Kit Note	note
+GEAR_EmergencyStim	First aid	5	Emergency Stim	
+GEAR_EnergyBar	Food and drink	3	Energy Bar	
+GEAR_Ep3ForestTalkers_FTCollectible1	Special	0	Forest Talker Collectible, Part One	collectible
+GEAR_Ep3ForestTalkers_FTCollectible2	Special	0	Forest Talker Collectible, Part Two	collectible
+GEAR_Ep3ForestTalkers_FTCollectible3	Special	0	Forest Talker Collectible, Part Three	collectible
+GEAR_Ep3ForestTalkers_PVCollectible1	Special	0	Pleasant Valley Collectible, Part One	collectible
+GEAR_Ep3ForestTalkers_PVCollectible2	Special	0	Pleasant Valley Collectible, Part Two	collectible
+GEAR_Ep3ForestTalkers_PVCollectible3	Special	0	Pleasant Valley Collectible, Part Three	collectible
+GEAR_Ep3HallFlyer	Special	0	Community Hall Flyer	note
+GEAR_Ep3Rosary	Special	0	Rosary	quest
+GEAR_Ep3TomsMap	Special	0	Map of Pleasant Valley	quest
+GEAR_Ep3_ChurchArtifact	Special	0	Church Artifact	quest
+GEAR_Ep3_ChurchFlyer	Special	0	Church Flyer	note
+GEAR_Ep3_ChurchMotelLetter	Special	0	Undelivered Letter	note
+GEAR_Ep3_ChurchNewsClipping	Special	0	Newspaper Clipping	note
+GEAR_Ep3_ChurchThankyouLetter	Special	0	Thankyou Letter	note
+GEAR_Ep3_ChurchTheftReport	Special	0	Diocese Report	note
+GEAR_Ep4ConvictCacheNote1	Special	0	Mysterious Note	note
+GEAR_Ep4GoldNugget	Special	0	Gold Nugget	quest
+GEAR_Ep4LockerKey1	Special	0	Blackrock Locker Key #1	key
+GEAR_Ep4LockerKey2	Special	0	Blackrock Locker Key #2	key
+GEAR_Ep4LockerKey3	Special	0	Blackrock Locker Key #3	key
+GEAR_Ep4LockerKey8	Special	0	Blackrock Locker Key #8	key
+GEAR_Ep4LostWorkerNote	Special	0	Lost Worker's Note	note
+GEAR_Ep4MineGateKey	Special	0	Mine Gate Key	key
+GEAR_Ep4PowerWorkerID1	Special	0	Power Company ID	quest
+GEAR_Ep4PowerWorkerID2	Special	0	Power Company ID	quest
+GEAR_Ep4PrisonGateKey	Special	0	Blackrock Gate Key	key
+GEAR_Ep4ProsepectorNote	Special	0	Notebook Page	note
+GEAR_Ep4RumourLateEmployee	Special	0	Blackrock Memo - Late Employee	note
+GEAR_Ep4RumoursHatchLocation	Special	0	Prepper Hatch Location	note
+GEAR_Ep4RumoursHermitReport	Special	0	Blackrock Memo - Suspicious Person	note
+GEAR_Ep4RumoursLockBoxKey	Special	0	Lock Box Key	key
+GEAR_Ep4RumoursPrisonRelease	Special	0	Blackrock Prisoner Release Record	note
+GEAR_Ep4RumoursRamblings1	Special	0	Conspiracy Theories	note
+GEAR_Ep4RumoursWolfReport	Special	0	Blackrock Memo - Highly Aggressive Wolf	note
+GEAR_Ep4RumoursWolfStudy	Special	0	Great Bear Wolf Behaviour Study	note
+GEAR_Ep4SawFarmNote	Special	0	Letter	note
+GEAR_Ep4SteamTunnelCampNote	Special	0	Work Order	note
+GEAR_Ep4_BlackrockEscapeNote1	Special	0	Newspaper Clipping	note
+GEAR_Ep4_BlackrockNoisemakerNote	Special	0	Office Memo	note
+GEAR_Ep4_BlackrockRationsNote	Special	0	Note	note
+GEAR_Ep4_ForestTalkerPlans	Special	0	Forest Talker Memo	note
+GEAR_Ep4_InfirmaryMedsNote	Special	0	Memo	note
+GEAR_Ep4_JaceCarCollectible	Special	0	Letter	collectible
+GEAR_Ep4_LetterForestTalker1	Special	0	Forest Talker Letter	note
+GEAR_Ep4_LetterForestTalker2	Special	0	Forest Talker Letter	note
+GEAR_Ep4_LetterForestTalker3	Special	0	Forest Talker Letter	note
+GEAR_Ep4_LetterForestTalkerFinal	Special	0	Forest Talker Letter	note
+GEAR_Ep4_MineDangerNote	Special	0	Mine Safety Notice	note
+GEAR_Ep4_SubStationMemo	Special	0	Old Substation Work Memo	note
+GEAR_FarmerDepositBoxKey	Special	0	Bank Deposit Box Key (#15)	key
+GEAR_FireAxe	Tools	4	Fire Axe	
+GEAR_Firelog	Fire starting	3	Firelog	
+GEAR_Firestriker	Fire starting	4	Firestriker	
+GEAR_FishermanSweater	Clothing	4	Fisherman's Sweater	
+GEAR_FishingLine	Materials	1	Line	
+GEAR_FixedRifle	Special	0	Jeremiah's Repaired Rifle	quest
+GEAR_FlareA	Tools	3	Flare	
+GEAR_FlareGun	Tools	4	Distress Pistol	
+GEAR_FlareGunAmmoSingle	Tools	4	Flare Shell	
+GEAR_FlareGunAmmoSingle_SurvivorMission	Special	0	Flare Shell	quest
+GEAR_FlareGunCase_hangar	Special	0	Distress Pistol Kit	quest
+GEAR_Flashlight	Tools	4	Flashlight	
+GEAR_FleeceMittens	Clothing	1	Fleece Mittens	
+GEAR_FleeceSweater	Clothing	1	Sweatshirt	
+GEAR_FlintAndSteel	Fire starting	3	Flint & Steel	
+GEAR_FoodSupplies_hangar	Special	0	Emergency Food	quest
+GEAR_ForestTalkerBloodyItem	Special	0	Blood Soaked Forest Talker Documents	quest
+GEAR_ForestTalkerDamNote	Special	0	Forest Talker Dam Note	note
+GEAR_ForestTalkerFlyer	Special	0	Forest Talker Flyer	note
+GEAR_ForestTalkerHiddenItem	Special	0	Forest Talker Documents	quest
+GEAR_ForestTalkerMap	Special	0	Forest Talker Map Note	note
+GEAR_ForestTalkerThankyou	Special	0	Forest Talker Note	note
+GEAR_ForestTalkerThankyou2	Special	0	Forest Talker Note	note
+GEAR_ForgeBlueprints	Special	0	Forge Blueprints	quest
+GEAR_ForgeCacheNote	Special	0	Forge Cache Note	note
+GEAR_GMExtraSuppliesNote	Special	0	Winter Forecast	note
+GEAR_Gauntlets	Clothing	4	Gauntlets	
+GEAR_GranolaBar	Food and drink	2	Granola Bar	
+GEAR_GreenTeaCup	Food and drink	2	Cup of Herbal Tea	
+GEAR_GreenTeaPackage	Food and drink	2	Herbal Tea	
+GEAR_GreyMotherBoots	Clothing	5	Mountaineering Boots	
+GEAR_GreyMotherPearls	Special	0	Grey Mother's Pearls	quest
+GEAR_GreyMotherTrunkKey	Special	0	Lily's Trunk Key	key
+GEAR_GunpowderCan	Materials	4	Can of Gunpowder	
+GEAR_Gut	Materials	1	Fresh Gut	
+GEAR_GutDried	Materials	2	Cured Gut	
+GEAR_HC_EP1_FM_TreeRoots_Dir	Special	0	Charcoal Note	note
+GEAR_HC_EP1_ML_AlansCave_Dir	Special	0	Crumpled Note	note
+GEAR_HC_EP1_ML_ClearCut_Dir	Special	0	Simple Note	note
+GEAR_HC_EP1_ML_TracksEnt_Dir	Special	0	Illegible Note	note
+GEAR_HC_EP1_RW_HunterLodge_Dir	Special	0	Handwritten Note	note
+GEAR_HC_EP1_RW_RavineEnd_Dir	Special	0	Blood Soaked Note	note
+GEAR_Hacksaw	Tools	3	Hacksaw	
+GEAR_Hammer	Tools	3	Heavy Hammer	
+GEAR_HandheldShortwave	Special	0	Handheld Shortwave Radio	quest
+GEAR_HankHatchCode	Special	0	Hank's Prepper Cache Code	key
+GEAR_HankJournal1	Special	0	Hank's Journal - Part One	note
+GEAR_HankJournal2	Special	0	Hank's Journal - Part Two	note
+GEAR_HankLockboxKey	Special	0	Hank's Lock Box Key	key
+GEAR_HankNeiceLetter	Special	0	Letter for Hank's Niece	note
+GEAR_HardCase	Special	0	Astrid's Hardcase	quest
+GEAR_HardCase_hangar	Special	0	Astrid's Hardcase	quest
+GEAR_Hardwood	Fire starting	2	Fir Firewood	
+GEAR_Hatchet	Tools	4	Hatchet	
+GEAR_HatchetImprovised	Tools	3	Improvised Hatchet	
+GEAR_HeavyBandage	First aid	2	Bandage	
+GEAR_HeavyParka	Clothing	2	Old Fashioned Parka	
+GEAR_HeavyWoolSweater	Clothing	3	Thick Wool Sweater	
+GEAR_HighQualityTools	Tools	4	Quality Tools	
+GEAR_HomeMadeSoup	Food and drink	4	Home-made Soup	
+GEAR_Hook	Materials	2	Hook	
+GEAR_HookAndLine	Tools	2	Fishing Tackle	
+GEAR_ImprovisedHat	Clothing	2	Improvised Head Wrap	
+GEAR_ImprovisedMittens	Clothing	1	Improvised Hand Wraps	
+GEAR_InsulatedBoots	Clothing	4	Insulated Boots	
+GEAR_InsulatedPants	Clothing	4	Snow Pants	
+GEAR_InsulatedVest	Clothing	1	Sport Vest	
+GEAR_Insulin	Special	0	Insulin	quest
+GEAR_Jeans	Clothing	1	Jeans	
+GEAR_JeremiahKnife	Tools	5	Jeremiah's Knife	
+GEAR_JeremiahsCoat	Special	0	Jeremiah's Bearskin Coat	quest
+GEAR_JerrycanRusty	Fire starting	3	Jerry Can	
+GEAR_KeroseneLampB	Tools	4	Storm Lantern	
+GEAR_KetchupChips	Food and drink	2	Ketchup Chips	
+GEAR_Knife	Tools	4	Hunting Knife	
+GEAR_KnifeImprovised	Tools	3	Improvised Knife	
+GEAR_KnifeScrapMetal	Tools	1	Scrap Metal Shard	
+GEAR_KnowledgeBRbook1	Special	0	Building Blackrock, Part One	collectible
+GEAR_KnowledgeBRbook2	Special	0	Building Blackrock, Part Two	collectible
+GEAR_KnowledgeBRbook3	Special	0	Building Blackrock, Part Three	collectible
+GEAR_KnowledgeCarterDam	Special	0	Carter Hydro Dam	collectible
+GEAR_KnowledgeCollapse1	Special	0	History of The Collapse, Part One	collectible
+GEAR_KnowledgeCollapse2	Special	0	History of The Collapse, Part Two	collectible
+GEAR_KnowledgeCollapse3	Special	0	History of The Collapse, Part Three	collectible
+GEAR_KnowledgeCollapse4	Special	0	History of the Collapse, Part Four	collectible
+GEAR_KnowledgeMilton	Special	0	Town of Milton	collectible
+GEAR_KnowledgeMysteryLake	Special	0	Mystery Lake & Area	collectible
+GEAR_KnowledgePVbook1	Special	0	Pleasant Valley History, Part One	collectible
+GEAR_KnowledgePVbook2	Special	0	Pleasant Valley History, Part Two	collectible
+GEAR_KnowledgePVbook3	Special	0	Pleasant Valley History, Part Three	collectible
+GEAR_LakeCabinKey1	Special	0	Key to Lake Cabin #1	key
+GEAR_LakeCabinKey2	Special	0	Key to Lake Cabin #2	key
+GEAR_LakeCabinKey3	Special	0	Key to Lake Cabin #3	key
+GEAR_LakeCabinKey8	Special	0	Key to Lake Cabin #3	key
+GEAR_LakeDeerHuntNote	Special	0	Torn Paper	note
+GEAR_LakeIncidentNote	Special	0	Crumpled Note	note
+GEAR_LakeLetter1	Special	0	Off Season Fun	note
+GEAR_LakeTrailerKey1	Special	0	Logging Camp Trailer Key	key
+GEAR_LakeWolfCullNote	Special	0	Faded Notebook Paper	note
+GEAR_LakesFlareCacheNote	Special	0	Hidden Flares Stash	note
+GEAR_LampFuel	Fire starting	2	Lantern Fuel	
+GEAR_LampFuelFull	Fire starting	3	Lantern Fuel	
+GEAR_Leather	Materials	1	Fresh Leather	
+GEAR_LeatherDried	Materials	3	Cured Leather	
+GEAR_LeatherHide	Materials	2	Fresh Deer Hide	
+GEAR_LeatherHideDried	Materials	3	Cured Deer Hide	
+GEAR_LeatherShoes	Clothing	1	Leather Shoes	
+GEAR_LeatherStrips	Materials	1	Fresh Leather	
+GEAR_LetterBundle	Special	0	Jeremiah's Letters	quest
+GEAR_LightParka	Clothing	2	Simple Parka	
+GEAR_LilyClimbMap	Special	0	Lily's Map	quest
+GEAR_Line	Materials	1	Line	
+GEAR_LongUnderwear	Clothing	2	Thermal Underwear	
+GEAR_LongUnderwearStart	Clothing	2	Thermal Underwear	
+GEAR_LongUnderwearWool	Clothing	4	Wool Longjohns	
+GEAR_LoreNoteA	Special	0	Archival Report	collectible
+GEAR_LoreNoteB	Special	0	Archival Report	collectible
+GEAR_LoreNoteC	Special	0	Archival Report	collectible
+GEAR_LoreNoteD	Special	0	Archival Report	collectible
+GEAR_MRE	Food and drink	5	Military-Grade MRE	
+GEAR_MackinawJacket	Clothing	2	Mackinaw Jacket	
+GEAR_MagnifyingLens	Fire starting	5	Magnifying Lens	
+GEAR_MapleSapling	Materials	2	Green Maple Sapling	
+GEAR_MapleSaplingDried	Materials	3	Cured Maple Sapling	
+GEAR_MapleSyrup	Food and drink	4	Maple Syrup	
+GEAR_MedicalSupplies	Special	0	Carter Hydro Medical Supplies	quest
+GEAR_MedicalSupplies_hangar	Special	0	First Aid Kit	quest
+GEAR_MilitaryParka	Clothing	3	Military Coat	
+GEAR_MiltonCaveLetter	Special	0	Lost in the Storm	note
+GEAR_MiltonDepositBoxKey1	Special	0	Bank Deposit Box Key (#7)	key
+GEAR_MiltonDepositBoxKey2	Special	0	Bank Deposit Box Key (#13)	key
+GEAR_MiltonDepositBoxKey3	Special	0	Bank Deposit Box Key (#20)	key
+GEAR_MiltonFlareGunNote	Special	0	Highway Robbery	note
+GEAR_MiltonGardenCache	Special	0	Medicine in my backyard	note
+GEAR_MiltonLetter1	Special	0	Tearful Letter	note
+GEAR_MiltonLetter2	Special	0	Betrayal	note
+GEAR_MiltonParkNotice	Special	0	Park Warning Notice	note
+GEAR_MiltonPostOfficeCollectible1	Special	0	Milton Post Office Note	collectible
+GEAR_MiltonStoreNotice	Special	0	Orca Gas Store Notice	note
+GEAR_MinePipeValve	Special	0	Valve Socket Handle	quest
+GEAR_Mittens	Clothing	2	Wool Mittens	
+GEAR_MooseHide	Materials	4	Fresh Moose Hide	
+GEAR_MooseHideBag	Clothing	4	Moose-Hide Satchel	
+GEAR_MooseHideCloak	Clothing	4	Moose-Hide Cloak	
+GEAR_MooseHideDried	Materials	5	Cured Moose Hide	
+GEAR_MooseQuarter	Food and drink	3	Moose Quarter	
+GEAR_MountainTownFarmKey	Special	0	Paradise Meadows Farm Key	key
+GEAR_MountainTownFarmNote	Special	0	Neighbour's Note	note
+GEAR_MountainTownLockBoxKey	Special	0	Lock Box Key	key
+GEAR_MuklukBoots	Clothing	4	Mukluks	
+GEAR_Newsprint	Fire starting	1	Newsprint	
+GEAR_NewsprintBootStuffing	Materials	1	Newsprint Boot Stuffing	
+GEAR_NewsprintInsulation	Materials	1	Newsprint Insulation	
+GEAR_NewsprintRoll	Fire starting	2	Newsprint Roll	
+GEAR_NoiseMaker	Tools	3	Noisemaker	
+GEAR_NoteMCU	Special	0	Milton Credit Union Letter	note
+GEAR_Nylon	Materials	2	Nylon	
+GEAR_OldLadyStolenItem	Special	0	Grey Mother's Safety Deposit Box	quest
+GEAR_OldMansBeardDressing	First aid	2	Old Man's Beard Wound Dressing	
+GEAR_OldMansBeardHarvested	First aid	1	Old Man's Beard Lichen	
+GEAR_PackMatches	Fire starting	2	Cardboard Matches	
+GEAR_PaperStack	Fire starting	1	Stack of Papers	
+GEAR_PassengerManifest	Special	0	Passenger Manifest	note
+GEAR_PeanutButter	Food and drink	4	Peanut Butter	
+GEAR_PinnacleCanPeaches	Food and drink	2	Pinnacle Peaches	
+GEAR_Placeholder	Food and drink	1	Rabbit Carcass	
+GEAR_PlaidShirt	Clothing	1	Plaid Shirt	
+GEAR_PlaneCrashID1	Special	0	ID: S. Gagne	collectible
+GEAR_PlaneCrashID10	Special	0	ID: G. Russell	collectible
+GEAR_PlaneCrashID2	Special	0	ID: K. Morrison	collectible
+GEAR_PlaneCrashID3	Special	0	ID: F. Leblanc	collectible
+GEAR_PlaneCrashID4	Special	0	ID: D. Belanger	collectible
+GEAR_PlaneCrashID5	Special	0	ID: R. Tan	collectible
+GEAR_PlaneCrashID6	Special	0	ID: V. Singh	collectible
+GEAR_PlaneCrashID7	Special	0	ID: A. Lewis	collectible
+GEAR_PlaneCrashID8	Special	0	ID: T. Chan	collectible
+GEAR_PlaneCrashID9	Special	0	ID: O. Gould	collectible
+GEAR_PlantSurvivalNote	Special	0	Medicinal Plants of Great Bear	note
+GEAR_PostCard_AC_CentralSpire	Special	0	Polaroid	collectible
+GEAR_PostCard_AC_TopShelf	Special	0	Polaroid	collectible
+GEAR_PostCard_BI_EchoOne-RadioTower	Special	0	Polaroid	collectible
+GEAR_PostCard_BR_Canyon	Special	0	Polaroid	collectible
+GEAR_PostCard_BR_Prison	Special	0	Polaroid	collectible
+GEAR_PostCard_CR_AbandonedLookout	Special	0	Polaroid	collectible
+GEAR_PostCard_FM_MuskegOverlook	Special	0	Polaroid	collectible
+GEAR_PostCard_FM_ShortwaveTower	Special	0	Polaroid	collectible
+GEAR_PostCard_ML_ForestryLookout	Special	0	Polaroid	collectible
+GEAR_PostCard_ML_LakeOverlook	Special	0	Polaroid	collectible
+GEAR_PostCard_MT_RadioTower	Special	0	Polaroid	collectible
+GEAR_PostCard_PV_SignalHill	Special	0	Polaroid	collectible
+GEAR_PostCard_RV_Pensive	Special	0	Polaroid	collectible
+GEAR_PostCard_TM_AndresPeak	Special	0	Polaroid	collectible
+GEAR_PostCard_TM_TailSection	Special	0	Polaroid	collectible
+GEAR_PremiumWinterCoat	Clothing	5	Expedition Parka	
+GEAR_PrisonBusNote	Special	0	Prison Transport Manifest	note
+GEAR_Prybar	Tools	3	Prybar	
+GEAR_PumpkinPie	Food and drink	5	Pumpkin Pie	
+GEAR_PumpkinPieDarkwalker	Food and drink	5	Pumpkin Pie	
+GEAR_QualityWinterCoat	Clothing	3	Mariner's Pea Coat	
+GEAR_RabbitCarcass	Food and drink	2	Rabbit Carcass	
+GEAR_RabbitPelt	Materials	1	Fresh Rabbit Pelt	
+GEAR_RabbitPeltDried	Materials	2	Cured Rabbit Pelt	
+GEAR_RabbitSkinMittens	Clothing	4	Rabbitskin Mitts	
+GEAR_RabbitskinHat	Clothing	4	Rabbitskin Hat	
+GEAR_RadioParts	Special	0	Radio Parts	quest
+GEAR_RawBigBass	Food and drink	2	Big Bass (Raw)	
+GEAR_RawBigMouthBass_TallTales	Food and drink	2	Big Bass (Raw)	
+GEAR_RawCohoSalmon	Food and drink	2	Coho Salmon (Raw)	
+GEAR_RawLakeWhiteFish	Food and drink	1	Lake Whitefish (Raw)	
+GEAR_RawMeatBear	Food and drink	2	Black Bear Meat	
+GEAR_RawMeatDeer	Food and drink	2	Venison (Raw)	
+GEAR_RawMeatMoose	Food and drink	2	Moose Meat	
+GEAR_RawMeatRabbit	Food and drink	1	Rabbit  (Raw)	
+GEAR_RawMeatWolf	Food and drink	1	Wolf Meat (Raw)	
+GEAR_RawRainbowTrout	Food and drink	1	Rainbow Trout (Raw)	
+GEAR_RawSmallMouthBass	Food and drink	1	Smallmouth Bass (Raw)	
+GEAR_ReclaimedWoodB	Fire starting	1	Reclaimed Wood	
+GEAR_RecycledCan	Tools	1	Recycled Can	
+GEAR_ReishiMushroom	First aid	1	Reishi Mushroom	
+GEAR_ReishiPrepared	First aid	2	Prepared Reishi Mushrooms	
+GEAR_ReishiTea	First aid	3	Reishi Tea	
+GEAR_Revolver	Tools	4	Revolver	
+GEAR_RevolverAmmoBox	Tools	4	Revolver Ammunition	
+GEAR_RevolverAmmoCasing	Materials	2	Revolver Shell Casing	
+GEAR_RevolverAmmoSingle	Tools	3	Revolver Cartridge	
+GEAR_Rifle	Tools	5	Hunting Rifle	
+GEAR_RifleAmmoBox	Tools	4	Rifle Ammunition	
+GEAR_RifleAmmoCasing	Materials	2	Rifle Shell Casing	
+GEAR_RifleAmmoSingle	Tools	3	Rifle Cartridge	
+GEAR_RifleCleaningKit	Tools	4	Firearm Cleaning Kit	
+GEAR_RifleHuntingLodge	Tools	5	Hunting Rifle	
+GEAR_Rope	Tools	3	Mountaineering Rope	
+GEAR_RoseHip	First aid	1	Rose Hip	
+GEAR_RoseHipTea	First aid	3	Rose Hip Tea	
+GEAR_RosehipsPrepared	First aid	2	Prepared Rose hips	
+GEAR_RuralRegionFarmKey	Special	0	Basement Key	key
+GEAR_ScrapLead	Materials	3	Scrap Lead	
+GEAR_ScrapMetal	Materials	2	Scrap Metal	
+GEAR_SewingKit	Tools	3	Sewing Kit	
+GEAR_SharpeningStone	Tools	4	Whetstone	
+GEAR_ShedCodeNote	Special	0	Maintenance Shed Code	note
+GEAR_Shovel	Tools	2	Shovel	
+GEAR_SimpleTools	Tools	3	Simple Tools	
+GEAR_SkiBoots	Clothing	3	Ski Boots	
+GEAR_SkiGloves	Clothing	2	Ski Gloves	
+GEAR_SkiJacket	Clothing	2	Light Shell	
+GEAR_Snare	Tools	2	Snare	
+GEAR_Soda	Food and drink	2	Summit Soda	
+GEAR_SodaEnergy	Food and drink	3	Go! Energy Drink	
+GEAR_SodaGrape	Food and drink	2	Stacy's Grape Soda	
+GEAR_SodaOrange	Food and drink	2	Orange Soda	
+GEAR_Softwood	Fire starting	2	Cedar Firewood	
+GEAR_SpearHead	Materials	3	Spear Head	
+GEAR_SprayPaintCan	Tools	2	Spray Paint	
+GEAR_SprayPaintCanGlyphA	Tools	2	Spray Paint - Glyph	
+GEAR_StagQuarter	Food and drink	2	Deer Quarter	
+GEAR_SteamPipeValve	Special	0	Valve Socket Handle	quest
+GEAR_Stick	Fire starting	1	Stick	
+GEAR_Stone	Tools	1	Stone	
+GEAR_StumpRemover	Materials	3	Stump Remover	
+GEAR_SurvivalElevatorCrank	Special	0	Elevator Crank	quest
+GEAR_SurvivalSchoolClothing	Special	0	A Sewing Primer	quest
+GEAR_SurvivalSchoolDeerHunt	Special	0	Frontier Shooting Guide	quest
+GEAR_SurvivalSchoolFishing	Special	0	The Frozen Angler	quest
+GEAR_SurvivalSchoolPlants	Special	0	Medicinal Plants of Great Bear	quest
+GEAR_SurvivalSchoolRabbits	Special	0	Field Dressing Your Kill, Vol. I	quest
+GEAR_SurvivalSchoolWolfHunt	Special	0	Advanced Guns Guns Guns!	quest
+GEAR_TechnicalBackpack	Tools	5	Technical Backpack	
+GEAR_TeeShirt	Clothing	1	T-Shirt	
+GEAR_TimberwolfQuarter	Food and drink	1	Wolf Quarter	
+GEAR_Tinder	Fire starting	1	Tinder Plug	
+GEAR_TomatoSoupCan	Food and drink	2	Tomato Soup	
+GEAR_Toque	Clothing	4	Wool Toque	
+GEAR_Torch	Fire starting	2	Torch	
+GEAR_TrailerSupplies	Special	0	Forest Talker Supplies	quest
+GEAR_TransponderParts	Special	0	Transponder Parts	quest
+GEAR_UtilitiesBill	Special	0	Utilities Bill	note
+GEAR_Water1000ml	Food and drink	2	Water Bottle	
+GEAR_Water500ml	Food and drink	2	Water Bottle	
+GEAR_WaterPurificationTablets	First aid	2	Water Purification Tablets	
+GEAR_WaterSupplyNotPotable	Food and drink	1	Water (Unsafe)	
+GEAR_WaterSupplyPotable	Food and drink	2	Water (Potable)	
+GEAR_WaterTowerNote	Special	0	Public Notice	note
+GEAR_WaterpumpCrank	Special	0	Waterpump Crank	quest
+GEAR_WillBoots	Clothing	2	Mackenzie's Boots	
+GEAR_WillBootsStart	Clothing	2	Mackenzie's Boots	
+GEAR_WillPants	Clothing	1	Mackenzie's Pants	
+GEAR_WillPantsStart	Clothing	1	Mackenzie's Pants	
+GEAR_WillParka	Clothing	2	Mackenzie's Parka	
+GEAR_WillParka_Table	Clothing	2	Mackenzie's Parka	
+GEAR_WillParka_Tossed	Clothing	2	Mackenzie's Parka	
+GEAR_WillShirt	Clothing	1	Mackenzie's Shirt	
+GEAR_WillShirtStart	Clothing	1	Mackenzie's Shirt	
+GEAR_WillSweater	Clothing	1	Mackenzie's Sweater	
+GEAR_WillSweaterStart	Clothing	1	Mackenzie's Sweater	
+GEAR_WillToque	Clothing	3	Mackenzie's Toque	
+GEAR_WolfCarcass	Food and drink	1	Wolf Carcass	
+GEAR_WolfPelt	Materials	2	Fresh Wolf Pelt	
+GEAR_WolfPeltDried	Materials	3	Cured Wolf Pelt	
+GEAR_WolfQuarter	Food and drink	1	Wolf Quarter	
+GEAR_WolfSkinCape	Clothing	3	Wolfskin Coat	
+GEAR_WolfSkinCapeTallTales	Clothing	3	Wolfskin Coat	
+GEAR_WoodMatches	Fire starting	3	Wood Matches	
+GEAR_WoolShirt	Clothing	2	Wool Shirt	
+GEAR_WoolSocks	Clothing	2	Wool Socks	
+GEAR_WoolSweater	Clothing	2	Thin Wool Sweater	
+GEAR_WoolWrap	Clothing	2	Long Wool Scarf	
+GEAR_WoolWrapCap	Clothing	3	Fleece Cowl	
+GEAR_WorkBoots	Clothing	2	Work Boots	
+GEAR_WorkGloves	Clothing	2	Work Gloves	
+GEAR_WorkPants	Clothing	2	Work Pants	
+Gear_Body_Dummy	Special	0	Body Dummy	quest

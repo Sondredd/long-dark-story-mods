@@ -1,0 +1,92 @@
+#region	x	y	z	scene	doorguid	quest	note
+MountainTownRegion	1075.98	262.27	1736.74	BankA	388c2c5e-f9d6-4d0a-90a6-49d31e094962		
+MountainTownRegion	698.28	288.42	2102.03	ChurchB			
+MountainTownRegion	1182.85	268.41	1356.10	ConvenienceStoreA	7d3b2223-f66a-422f-bce6-a76438d6e74e	The Grey Mother (Episode 1)	
+MountainTownRegion	1167.33	268.48	1353.14	ConvenienceStoreA	7172b5b8-d519-46fd-b581-8910e9aa991a		
+MountainTownRegion	556.06	223.66	1531.31	FarmHouseB	bfd2ee77-a89c-44a9-ac96-7a9e1e71a685	The Grey Mother (Episode 1)	
+MountainTownRegion	1105.48	271.22	1783.88	GreyMothersHouseA			
+MountainTownRegion	1172.85	262.94	1655.64	MiltonHouseA	4f724688-85e4-49c3-88cf-ecae3a439e61	The Grey Mother (Episode 1)	
+MountainTownRegion	1036.06	260.23	1682.58	MiltonHouseC			
+MountainTownRegion	1038.90	260.23	1675.54	MiltonHouseC			
+MountainTownRegion	1122.10	262.57	1647.26	MiltonHouseD			
+MountainTownRegion	1127.50	262.43	1647.34	MiltonHouseD			
+MountainTownRegion	1149.16	261.86	1643.52	MiltonHouseF1	a9afabcc-1ea1-4d13-bdc4-84647d65ea7a		
+MountainTownRegion	1168.07	262.31	1667.05	MiltonHouseF2	9233e2e2-bc62-482a-90e6-98e5bbfa61b8		
+MountainTownRegion	1132.52	264.60	1752.30	MiltonHouseF3	95208849-4675-48bf-ad63-3423d55bd726,2e5161dd-809d-49a6-8145-c30d9eeaa7ac		
+MountainTownRegion	1102.12	262.33	1679.71	MiltonHouseH1			
+MountainTownRegion	1105.28	262.34	1683.60	MiltonHouseH1			
+MountainTownRegion	1121.96	264.08	1747.67	MiltonHouseH2			
+MountainTownRegion	1125.08	264.05	1751.60	MiltonHouseH2			
+MountainTownRegion	991.14	281.73	1550.09	MiltonHouseH3			
+MountainTownRegion	991.70	281.74	1555.08	MiltonHouseH3			
+MountainTownRegion	999.77	359.01	2292.26	MiltonTrailerB			
+MountainTownRegion	1948.03	458.08	1755.88	MountainTownCaveA			
+MountainTownRegion	1835.33	445.83	1854.00	MountainTownCaveA			
+MountainTownRegion	1779.07	356.97	995.43	MountainTownCaveB			
+MountainTownRegion	1126.95	264.56	1711.43	PostOfficeA			
+BlackrockPrisonZone	-240.52	235.05	167.36	BlackrockInteriorA			
+BlackrockPrisonZone	-111.17	226.45	54.57	BlackrockSteamTunnelsA		The Power Plant (Episode 4)	
+BlackrockRegion	-658.14	106.08	-22.65	BlackRockTrailerB			
+BlackrockRegion	478.68	364.17	933.40	BlackrockMineA			
+BlackrockRegion	467.76	371.44	948.99	BlackrockMineA			
+BlackrockRegion	-353.07	77.40	442.86	BlackrockPowerplantA			
+BlackrockRegion	-367.57	78.01	439.89	BlackrockPowerplantA		Blackrock Blues (Episode 4)	
+BlackrockRegion	-310.84	77.40	435.32	BlackrockSteamTunnelsA			
+BlackrockRegion	275.65	238.68	56.47	PrepperCacheF	576bd75e-e013-4ba4-9014-92ac840b2558		
+BlackrockRegion	-580.53	107.43	-476.89	RadioControlHutC			
+BlackrockRegion	-657.94	106.08	-22.69	TrailerB	a2c37b5a-2b67-411a-96a8-6d7825f6a643		
+BlackrockRegion	451.80	211.32	-221.42	TrailerD	6f1a1813-a01c-4ce3-81d0-335a0f68b711		
+DamTransitionZone	-54.39	0.98	-2.82	Dam			
+LakeRegion	1019.27	27.56	443.68	CampOffice			
+LakeRegion	1017.80	27.26	437.59	CampOffice			
+LakeRegion	1676.85	43.00	1386.49	Dam			
+LakeRegion	1679.50	37.23	1254.83	DamTrailerB	156ccec0-c14c-4060-af3a-b61c1d988c2d		
+LakeRegion	1476.99	20.95	-30.08	LakeCabinA	4df229ff-cdb4-4e4e-81ba-d4ae09724151		
+LakeRegion	1674.86	20.16	293.18	LakeCabinA	e75f0648-5bee-4b51-b451-aaecbe64fe06		
+LakeRegion	1469.41	20.64	-44.76	LakeCabinB	d0e5d386-c861-4f00-8b88-395f9e77787e		
+LakeRegion	65.11	26.62	945.42	LakeCabinC	1a6f8679-194a-443d-9f6b-28cc5183d963		
+LakeRegion	1615.77	19.09	65.55	LakeCabinE	5d095698-5182-4ffd-a628-65f49cb3611a		
+LakeRegion	1628.84	18.98	80.83	LakeCabinF	4d238b25-1a25-49cf-aa5f-88bb0284c5b1		
+LakeRegion	1674.81	20.16	293.18	LoneLakeCabinA			
+LakeRegion	139.34	42.36	-95.95	MountainTownCaveB			
+LakeRegion	1312.63	90.09	1562.48	PrepperCacheHank	1720491f-b9cc-4600-bc67-e1aabbfcf11c	Hank's Hatch (Episode 2)	
+LakeRegion	37.60	16.05	26.83	SafeHouseA			
+LakeRegion	894.73	23.06	1245.39	TrailerA	b6d89c26-9432-4f98-9b54-875864f9e9dd		
+LakeRegion	918.29	22.92	1255.47	TrailerB	fbfc9426-3df4-4894-97a6-f6c54f1a3f45		
+LakeRegion	888.88	22.88	1268.46	TrailerC	c0427742-8877-497c-b6b3-541fb7b9b687	Lake Gunshots (Episode 2)	
+LakeRegion	1632.83	36.77	1254.72	TrailerD	bb2bd02b-9ec6-4dea-854e-915d84866067		
+MarshRegion	538.21	-24.93	1651.84	CaveD			
+MarshRegion	301.49	-39.13	1499.33	CaveD			
+MarshRegion	756.12	-25.20	1601.22	PrepperCacheAurora	3f430610-b648-471e-9730-6512efd25383,8ff88c35-51d1-4530-8668-419f94e6fa6b	Aurora Hatch (Episode 2)	
+RuralRegion	1682.98	42.86	1839.58	BarnHouseA			
+RuralRegion	1677.27	42.83	1828.16	BarnHouseA			
+RuralRegion	1718.82	49.89	913.57	BarnHouseB	f24b4f06-92e0-410a-8b1b-b28f67bec4ec		
+RuralRegion	305.73	145.15	2605.31	CaveB			
+RuralRegion	2271.41	57.06	2287.86	ChurchC			
+RuralRegion	2470.00	56.18	2431.59	CoastalHouseA	9b8bab86-68cd-49f0-8124-1fbf9cf67452		
+RuralRegion	2289.42	55.57	2260.79	CoastalHouseD	d4ae9f64-411a-41b6-a826-e715cf86236c		
+RuralRegion	2290.76	55.43	2255.55	CoastalHouseD	5bcb704f-08e1-4abd-b5ed-9b666c387bc0		
+RuralRegion	2309.56	53.70	2269.27	CoastalHouseH	315a7fdf-b0a5-4392-96ac-e3a2cfac03d8		
+RuralRegion	2313.26	53.71	2265.88	CoastalHouseH	7e79615e-7d70-419d-982c-cf3a92a0bdca		
+RuralRegion	2373.98	56.40	2255.60	CommunityHallA			
+RuralRegion	2366.15	56.32	2268.07	CommunityHallA			
+RuralRegion	943.26	38.23	1669.25	DraftDodgeCabinA	ae1ed7e0-1023-492a-b080-6e8d2e883b4f		
+RuralRegion	1447.45	49.93	1020.63	FarmHouseA			
+RuralRegion	1454.05	49.93	1032.47	FarmHouseA			
+RuralRegion	1444.79	49.93	1031.18	FarmHouseA			
+RuralRegion	1450.74	48.36	1039.07	FarmHouseABasement			
+RuralRegion	943.19	38.23	1669.28	FishingCabinA	4b68e730-d83e-4f7e-92aa-8811c1b48e49		
+RuralRegion	670.87	142.69	2409.11	FishingCabinB	f3ad2bab-7ded-4342-a675-802de0998c33		
+RuralRegion	690.09	157.49	1655.59	HouseBasementPV			
+RuralRegion	2342.27	54.97	2214.58	MiltonHouseA	a33656bc-225b-44b1-aace-431e72a6b2e7		
+RuralRegion	337.12	185.31	2256.70	PrepperCacheEmpty			
+RuralRegion	1904.76	71.32	1051.29	PrepperCacheEmptyB			
+RuralRegion	2630.07	111.30	2463.38	PrepperCacheEmptyC			
+RuralRegion	1917.66	200.88	632.52	RadioControlHut		Aftermath (Episode 3)	
+RuralRegion	2448.09	54.31	2257.00	RuralStoreA			
+RuralRegion	2439.11	54.32	2255.43	RuralStoreA			
+TracksRegion	68.47	246.78	460.69	HuntingLodgeA			
+TracksRegion	58.85	246.90	465.85	HuntingLodgeA			
+TracksRegion	580.64	200.31	555.79	MaintenanceShedA			
+TracksRegion	559.35	200.31	544.20	MaintenanceShedA			
+TracksRegion	591.07	200.31	555.05	MaintenanceShedA			
