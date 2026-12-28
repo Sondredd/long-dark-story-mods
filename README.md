@@ -5,9 +5,9 @@ Ten free mods by **Sondredd** for the Story mode (Wintermute) of The Long Dark. 
 | Folder | Version | What it does |
 |---|---|---|
 | `Scavenging` | 2.10.3 | Outlines loot in rarity colours, sorts the backpack, adds a skills page |
-| `MapMarkers` | 2.14.1 | Places, markers and roads on the map. **Its data and source contain story spoilers** |
+| `MapMarkers` | 2.14.2 | Places, markers and roads on the map. **Its data and source contain story spoilers** |
 | `HomeStorage` | 1.10.2 | Shared storage at home, quick stack, drying racks |
-| `Journeys` | 1.6.0 | Travel along the map's roads, with costs, events and ambushes. Needs Map Markers |
+| `Journeys` | 1.6.1 | Travel along the map's roads, with costs, events and ambushes. Needs Map Markers |
 | `StoryTweaks` | 1.10.2 | Auto walk, a clock, numbers on the status page, a warmer torch |
 | `SleepPreview` | 1.2.1 | Shows what a sleep will do before you lie down |
 | `FasterActions` | 1.1.1 | Shortens the waiting in the game's actions |

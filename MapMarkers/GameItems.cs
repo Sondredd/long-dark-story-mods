@@ -40,14 +40,14 @@ internal static class GameItems
         watch.Restart();
         try
         {
-            found = Utils.GetInventoryIconTextureFromPrefabName(gear, false);
+            // our list first: for one thing the game has only a purple stand-in of its own, and it does hand that out
+            standIns ??= ReadStandIns();
+            if (standIns.TryGetValue(gear, out string? other))
+                found = Utils.GetInventoryGridIconTexture(Prefix + other);
             if (found == null)
-            {
-                standIns ??= ReadStandIns();
-                string other = standIns.TryGetValue(gear, out string? named) ? named : gear.StartsWith("GEAR_Book", StringComparison.OrdinalIgnoreCase) ? "KnowledgePVbook1" : "";
-                if (other != "")
-                    found = Utils.GetInventoryGridIconTexture(Prefix + other);
-            }
+                found = Utils.GetInventoryIconTextureFromPrefabName(gear, false);
+            if (found == null && gear.StartsWith("GEAR_Book", StringComparison.OrdinalIgnoreCase))
+                found = Utils.GetInventoryGridIconTexture(Prefix + "KnowledgePVbook1");
         }
         catch (Exception ex)
         {

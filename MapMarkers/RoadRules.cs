@@ -29,49 +29,81 @@ internal sealed class RoadSearch
     private const int Alone = 400;             // spots you look at before the goal's end joins in; enough for most roads
     private const int Tries = 6;               // how often the two halves may turn out not to fit
     private const int Widest = 20;             // big steps from the goal to look for better ground
-    private const int Most = 400000;
+    private const int Most = 250000;           // twice what the longest roads take
+    private const int Afterwards = 80000;      // once the goal is known to be closed in: only ground close to it is left to find
 
-    private sealed class Node
+    /// <summary>
+    /// A spot. Spots know each other by number, 0 is none. As objects of their own, a few hundred thousand of them
+    /// stopped a frame for 30 ms and more whenever .NET cleaned up its memory.
+    /// </summary>
+    private struct Node
     {
         public Step3 At;
         public int Column, Line, Small;
         public float Cost;
-        public Node? From;
-        public Node? Other; // another floor at the same place
+        public int From;
+        public int Other; // another floor at the same place
         public bool Done;
-        public bool Big => (Column & (Coarse - 1)) == 0 && (Line & (Coarse - 1)) == 0;
+        public readonly bool Big => (Column & (Coarse - 1)) == 0 && (Line & (Coarse - 1)) == 0;
+    }
+
+    /// <summary>All spots of a search. They never move, so a reference to one stays good.</summary>
+    private sealed class Store
+    {
+        private const int Bits = 10; // small pieces: big ones are cleaned up in another, slower way
+        private readonly List<Node[]> pieces = new();
+        private int count = 1;
+
+        public ref Node this[int number] => ref pieces[number >> Bits][number & ((1 << Bits) - 1)];
+
+        public int Add(in Node node)
+        {
+            if (count >> Bits == pieces.Count)
+                pieces.Add(new Node[1 << Bits]);
+            this[count] = node;
+            return count++;
+        }
     }
 
     /// <summary>What has been seen from one end.</summary>
     private sealed class Side
     {
-        private readonly Dictionary<long, Node>[] parts = new Dictionary<long, Node>[64]; // see RoadGround
-        public PriorityQueue<Node, float> Open = new();
+        private readonly Store all;
+        private readonly Dictionary<long, int>[] parts = new Dictionary<long, int>[64]; // see RoadGround
+        public PriorityQueue<int, float> Open = new();
         public float AimX, AimZ;
         public int Looked;
+
+        public Side(Store all) => this.all = all;
 
         public float Left(Step3 at) => MathF.Sqrt((at.X - AimX) * (at.X - AimX) + (at.Z - AimZ) * (at.Z - AimZ));
 
         private static int Part(int column, int line) => ((column >> 5) * 7 + (line >> 5) * 13) & 63;
 
         /// <summary>The floors seen at a place, linked by Other.</summary>
-        public Node? First(int column, int line) => parts[Part(column, line)]?.GetValueOrDefault(RoadGround.Key(column, line));
+        public int First(int column, int line) => parts[Part(column, line)]?.GetValueOrDefault(RoadGround.Key(column, line)) ?? 0;
 
-        public Node? At(int column, int line, float y)
+        public int At(int column, int line, float y)
         {
-            Node? node = First(column, line);
-            while (node != null && MathF.Abs(node.At.Y - y) >= Floor)
-                node = node.Other;
+            int node = First(column, line);
+            while (node != 0 && MathF.Abs(all[node].At.Y - y) >= Floor)
+                node = all[node].Other;
             return node;
         }
 
-        public Node Add(int column, int line, Step3 at, float cost)
+        /// <summary>The same, but only where the look has already been.</summary>
+        public int Been(int column, int line, float y)
         {
-            Node node = new() { Column = column, Line = line, At = at, Cost = cost };
-            Dictionary<long, Node> part = parts[Part(column, line)] ??= new Dictionary<long, Node>();
-            part.TryGetValue(RoadGround.Key(column, line), out node.Other);
-            part[RoadGround.Key(column, line)] = node;
-            return node;
+            int node = At(column, line, y);
+            return node != 0 && all[node].Done ? node : 0;
+        }
+
+        public int Add(int column, int line, Step3 at, float cost, int from = 0, int small = 0)
+        {
+            Dictionary<long, int> part = parts[Part(column, line)] ??= new Dictionary<long, int>();
+            long key = RoadGround.Key(column, line);
+            part.TryGetValue(key, out int other);
+            return part[key] = all.Add(new Node { Column = column, Line = line, At = at, Cost = cost, From = from, Small = small, Other = other });
         }
 
         public void Aim(float x, float z)
@@ -79,11 +111,12 @@ internal sealed class RoadSearch
             (AimX, AimZ) = (x, z);
             if (Open.Count > 3000)
                 return; // sorting them anew takes too long for one frame, and the order still does: it's a move of a few metres
-            PriorityQueue<Node, float> again = new();
-            foreach ((Node node, float _) in Open.UnorderedItems)
+            PriorityQueue<int, float> again = new();
+            foreach ((int number, float _) in Open.UnorderedItems)
             {
+                ref Node node = ref all[number];
                 if (!node.Done)
-                    again.Enqueue(node, node.Cost + Left(node.At) * Greed);
+                    again.Enqueue(number, node.Cost + Left(node.At) * Greed);
             }
             Open = again;
         }
@@ -97,13 +130,14 @@ internal sealed class RoadSearch
     private readonly Func<float, float, IReadOnlyList<float>> grounds; // heights you could stand at, the highest first
     private readonly Step3 start;
     private readonly float goalX, goalZ, near;
-    private readonly Side you = new(), goal = new();
+    private readonly Store all = new();
+    private readonly Side you, goal;
     private readonly Queue<(int column, int line)> spots = new(); // around the goal, the closest first
     private readonly Queue<(int column, int line, Step3 at)> floors = new();
-    private Node? target, best;
-    private int turn, misfits;
+    private int target, best;
+    private int turn, misfits, most = Most;
     private bool joined, unstuck;
-    private Node? here, ahead; // walking the goal's half: where you are, and the next spot
+    private int here, ahead; // walking the goal's half: where you are, and the next spot
     private int trying;
     private List<Step3>? raw;
     private int corner;
@@ -119,7 +153,7 @@ internal sealed class RoadSearch
     public string Story { get; private set; } = "";
 
     /// <summary>How far, in a straight line, the closest spot found so far is from the goal.</summary>
-    public float ToGo => best == null ? 0f : Away(best.At);
+    public float ToGo => best == 0 ? 0f : Away(all[best].At);
 
     /// <summary>The corners of the road, from you to the goal; empty when there's no way.</summary>
     public IReadOnlyList<Step3> Road => road;
@@ -133,11 +167,11 @@ internal sealed class RoadSearch
     public RoadSearch(Step3 start, float goalX, float goalZ, float near, Walk walk, Func<Step3, float> slow, Func<float, float, IReadOnlyList<float>> grounds)
     {
         (this.start, this.goalX, this.goalZ, this.near, this.walk, this.slow, this.grounds) = (start, goalX, goalZ, near, walk, slow, grounds);
+        (you, goal) = (new Side(all), new Side(all));
         (you.AimX, you.AimZ) = (goalX, goalZ);
         (goal.AimX, goal.AimZ) = (start.X, start.Z);
-        Node first = you.Add(0, 0, start, 0f);
-        best = first;
-        you.Open.Enqueue(first, 0f);
+        best = you.Add(0, 0, start, 0f);
+        you.Open.Enqueue(best, 0f);
 
         int middleX = (int)MathF.Round((goalX - start.X) / Cell), middleZ = (int)MathF.Round((goalZ - start.Z) / Cell);
         List<(int, int, float)> around = new();
@@ -164,9 +198,9 @@ internal sealed class RoadSearch
         {
             if (raw != null)
                 Straighten();
-            else if (ahead != null)
+            else if (ahead != 0)
                 Follow();
-            else if (target == null)
+            else if (target == 0)
                 PickTarget();
             else
                 Look();
@@ -198,38 +232,43 @@ internal sealed class RoadSearch
             }
             return;
         }
-        if (goal.At(next.column, next.line, next.at.Y) != null)
+        if (goal.At(next.column, next.line, next.at.Y) != 0)
             return; // part of a place that's closed in
         goal.Open.Clear();
         target = goal.Add(next.column, next.line, next.at, 0f);
         goal.Open.Enqueue(target, 0f);
         joined = false;
         you.Aim(next.at.X, next.at.Z);
-        Node? there = you.At(target.Column, target.Line, target.At.Y);
-        if (there is { Done: true })
+        int there = you.Been(next.column, next.line, next.at.Y);
+        if (there != 0)
             Arrive(there, "");
     }
 
     private void Look()
     {
-        // yours first, then both
+        // yours first, then both; the end with less left to look at gets more, so a closed-in goal is noticed early
         turn++;
-        if (!joined && you.Looked >= Alone && turn % 2 == 0)
+        bool fewer = goal.Open.Count < you.Open.Count;
+        if (!joined && you.Looked >= Alone && (fewer ? turn % 4 != 0 : turn % 2 == 0))
         {
-            Node? seen = Next(goal);
-            if (seen == null)
+            int seen = Next(goal);
+            if (seen == 0)
             {
-                target = null; // closed in, and you aren't in there
+                target = 0; // closed in, and you aren't in there
+                if (!Anyhow)
+                    most = Math.Min(most, Looked + Afterwards);
                 return;
             }
-            if (you.At(seen.Column, seen.Line, seen.At.Y) is { Done: true } met)
+            ref Node from = ref all[seen];
+            int met = you.Been(from.Column, from.Line, from.At.Y);
+            if (met != 0)
                 Join(met, seen);
             else
                 Spread(goal, seen);
             return;
         }
-        Node? node = Next(you);
-        if (node == null)
+        int number = Next(you);
+        if (number == 0)
         {
             if (!unstuck && you.Looked < 60)
                 Unstick();
@@ -237,38 +276,39 @@ internal sealed class RoadSearch
                 Settle("no way on from where you are");
             return;
         }
-        if (Looked >= Most)
+        if (Looked >= most)
         {
-            Settle("too many spots");
+            Settle(most < Most ? "closed in" : "too many spots");
             return;
         }
+        ref Node node = ref all[number], end = ref all[target];
         if (Away(node.At) < ToGo)
-            best = node;
-        if (node.Column == target!.Column && node.Line == target.Line && MathF.Abs(node.At.Y - target.At.Y) < Floor)
-            Arrive(node, "");
+            best = number;
+        if (node.Column == end.Column && node.Line == end.Line && MathF.Abs(node.At.Y - end.At.Y) < Floor)
+            Arrive(number, "");
         else
         {
-            Spread(you, node);
-            if (!joined && goal.At(node.Column, node.Line, node.At.Y) is { Done: true } other && Leads(other))
-                Join(node, other);
+            Spread(you, number);
+            int other = joined ? 0 : goal.Been(node.Column, node.Line, node.At.Y);
+            if (other != 0 && Leads(other))
+                Join(number, other);
         }
     }
 
     /// <summary>Whether a spot seen from the goal's end belongs to the goal of now, not to one that was closed in.</summary>
-    private bool Leads(Node node)
+    private bool Leads(int node)
     {
-        Node? n = node;
-        while (n.From != null)
-            n = n.From;
-        return n == target;
+        while (all[node].From != 0)
+            node = all[node].From;
+        return node == target;
     }
 
-    private void Join(Node yours, Node goals)
+    private void Join(int yours, int goals)
     {
         if (++misfits > Tries)
             joined = true; // no more of this: your own look goes on until it's there
-        (here, ahead) = (yours, goals.From);
-        if (ahead == null)
+        (here, ahead) = (yours, all[goals].From);
+        if (ahead == 0)
             Arrive(yours, "");
     }
 
@@ -278,39 +318,39 @@ internal sealed class RoadSearch
     /// </summary>
     private void Follow()
     {
-        Node from = here!, to = ahead!;
+        ref Node from = ref all[here], to = ref all[ahead];
         if (!walk(from.At, to.At.X, to.At.Z, out float y) || MathF.Abs(y - to.At.Y) >= Floor)
         {
-            here = ahead = null;
+            here = ahead = 0;
             return;
         }
         Step3 at = new(to.At.X, y, to.At.Z);
-        Node? same = you.At(to.Column, to.Line, y);
-        if (same == null)
+        int same = you.At(to.Column, to.Line, y);
+        if (same == 0)
         {
             float x = at.X - from.At.X, z = at.Z - from.At.Z, length = MathF.Max(0.1f, MathF.Sqrt(x * x + z * z));
-            same = you.Add(to.Column, to.Line, at, from.Cost + length * (1f + MathF.Abs(y - from.At.Y) / length * 0.8f) * MathF.Max(1f, slow(at)));
-            same.From = from;
-            same.Small = same.Big ? 0 : Along;
-            you.Open.Enqueue(same, same.Cost + you.Left(at) * Greed);
+            float cost = from.Cost + length * (1f + MathF.Abs(y - from.At.Y) / length * 0.8f) * MathF.Max(1f, slow(at));
+            same = you.Add(to.Column, to.Line, at, cost, here, to.Big ? 0 : Along);
+            you.Open.Enqueue(same, cost + you.Left(at) * Greed);
         }
         here = same;
         ahead = to.From;
-        if (ahead == null)
+        if (ahead == 0)
             Arrive(same, "");
     }
 
-    private static Node? Next(Side side)
+    private int Next(Side side)
     {
-        while (side.Open.TryDequeue(out Node? node, out _))
+        while (side.Open.TryDequeue(out int number, out _))
         {
+            ref Node node = ref all[number];
             if (node.Done)
                 continue;
             node.Done = true;
             side.Looked++;
-            return node;
+            return number;
         }
-        return null;
+        return 0;
     }
 
     /// <summary>You stand somewhere tight, against a wall or on a step: starts from the ground right around you instead.</summary>
@@ -326,57 +366,61 @@ internal sealed class RoadSearch
                     continue;
                 foreach (float y in grounds(atX, atZ))
                 {
-                    if (MathF.Abs(y - start.Y) > 1f || !walk(new Step3(atX, y, atZ), atX, atZ, out float settled) || you.At(x, z, settled) != null)
+                    if (MathF.Abs(y - start.Y) > 1f || !walk(new Step3(atX, y, atZ), atX, atZ, out float settled) || you.At(x, z, settled) != 0)
                         continue;
-                    Node node = you.Add(x, z, new Step3(atX, settled, atZ), off * 2f);
-                    node.Small = Along;
-                    you.Open.Enqueue(node, node.Cost + you.Left(node.At) * Greed);
+                    Step3 at = new(atX, settled, atZ);
+                    you.Open.Enqueue(you.Add(x, z, at, off * 2f, 0, Along), off * 2f + you.Left(at) * Greed);
                 }
             }
         }
     }
 
-    private void Spread(Side side, Node node)
+    private void Spread(Side side, int number)
     {
+        ref Node node = ref all[number];
         foreach ((int dx, int dz, float length) in Ways)
         {
             if (node.Big)
             {
-                if (!Step(side, node, dx * Coarse, dz * Coarse, length * Cell, 0f, 0))
-                    Step(side, node, dx, dz, length * Small, Squeeze, Along);
+                if (!Step(side, number, dx * Coarse, dz * Coarse, length * Cell, 0f, 0))
+                    Step(side, number, dx, dz, length * Small, Squeeze, Along);
             }
             else if (node.Small > 0)
-                Step(side, node, dx, dz, length * Small, 0f, node.Small - 1);
+                Step(side, number, dx, dz, length * Small, 0f, node.Small - 1);
         }
     }
 
-    private bool Step(Side side, Node node, int dx, int dz, float length, float extra, int small)
+    private bool Step(Side side, int number, int dx, int dz, float length, float extra, int small)
     {
+        ref Node node = ref all[number];
         int column = node.Column + dx, line = node.Line + dz;
-        for (Node? n = side.First(column, line); n != null; n = n.Other)
+        for (int n = side.First(column, line); n != 0; n = all[n].Other)
         {
-            if (n.Done && MathF.Abs(n.At.Y - node.At.Y) < 2f)
+            if (all[n].Done && MathF.Abs(all[n].At.Y - node.At.Y) < 2f)
                 return true; // been there; about half of all steps, and each one saved is a dozen questions to the game
         }
         if (!walk(node.At, start.X + column * Small, start.Z + line * Small, out float y))
             return false;
         Step3 at = new(start.X + column * Small, y, start.Z + line * Small);
         float cost = node.Cost + extra + length * (1f + MathF.Abs(y - node.At.Y) / length * 0.8f) * MathF.Max(1f, slow(at));
-        Node same = side.At(column, line, y) ?? side.Add(column, line, at, float.MaxValue);
+        int there = side.At(column, line, y);
+        if (there == 0)
+            there = side.Add(column, line, at, float.MaxValue);
+        ref Node same = ref all[there];
         if (same.Done || cost >= same.Cost)
             return true;
         same.At = at; // the height belongs to the way you come from
         same.Cost = cost;
-        same.From = node;
+        same.From = number;
         same.Small = small;
-        side.Open.Enqueue(same, cost + side.Left(at) * Greed);
+        side.Open.Enqueue(there, cost + side.Left(at) * Greed);
         return true;
     }
 
     /// <summary>The goal itself can't be reached: the closest spot will do, if it's really close.</summary>
     private void Settle(string why)
     {
-        if (best != null && best.From != null && (Anyhow || ToGo <= Widest * Cell) && ToGo < 0.7f * Away(start))
+        if (best != 0 && all[best].From != 0 && (Anyhow || ToGo <= Widest * Cell) && ToGo < 0.7f * Away(start))
             Arrive(best, why);
         else
         {
@@ -385,12 +429,12 @@ internal sealed class RoadSearch
         }
     }
 
-    private void Arrive(Node end, string why)
+    private void Arrive(int end, string why)
     {
         Story = why;
         raw = new List<Step3>();
-        for (Node? n = end; n != null; n = n.From)
-            raw.Add(n.At);
+        for (int n = end; n != 0; n = all[n].From)
+            raw.Add(all[n].At);
         raw.Reverse();
         road.Add(raw[0]);
     }

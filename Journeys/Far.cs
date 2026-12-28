@@ -24,7 +24,8 @@ public sealed partial class JourneysMod
         public int Ways;           // how many of them the journey takes by itself; the rest leads through places without a map
         public float Made;
         public bool Told;
-        public bool Whole => Route != null && Ways == Route.Count;
+        public Regions.Stop? Rope; // where the first stretch ends already, because you have to climb there
+        public bool Whole => Rope == null && Route != null && Ways == Route.Count;
     }
 
     private sealed class Far
@@ -37,7 +38,7 @@ public sealed partial class JourneysMod
         public const float Short = 45f; // metres missing at the end of a road that you're told about
         public bool Loaded;
         public bool Near;          // this stretch's road ends in front of the way
-        public (float X, float Z)? Cave; // this stretch only goes to a cave, and you walk through it yourself
+        public Regions.Stop? Rope; // this stretch only goes to a rope, and you climb it yourself
         public Plan? Plan;
         public bool Last => Leg >= To.Route!.Count;
         public bool Crossing => Leg < To.Ways;
@@ -53,6 +54,9 @@ public sealed partial class JourneysMod
     private float doorsAt = -10f;
     private string doorsIn = "";
 
+    private (string Map, float X, float Z, string From, string Text) early = ("", 0f, 0f, "", ""); // a road that ends too soon, once you've been told
+    private Vector3 earlyAt;
+    private float ropeSince;
     private const float Close = 10f; // metres from the end of a road to the way out, at most
 
     private static string Here()
@@ -175,17 +179,22 @@ public sealed partial class JourneysMod
                 LoggerInstance.Msg("Journey: travel to other regions is for the Story only, so it's off in this game.");
             (toldStory, here) = (true, "");
         }
-        if (here == "" || !Switches.Regions || !Link.CanSet || !Link.Marker(out string region, out Vector2 goal) || string.Equals(region, here, StringComparison.OrdinalIgnoreCase))
+        if (here == "" || !Switches.Regions || !Link.CanSet || !Link.Marker(out string region, out Vector2 goal))
         {
             offer = null;
             return;
         }
         string from = Here();
+        Vector3 you = GameManager.GetPlayerTransform().position;
+        if (string.Equals(region, here, StringComparison.OrdinalIgnoreCase))
+        {
+            LookUp(region, goal, from, you);
+            return;
+        }
         if (offer != null && offer.Map == region && offer.X == goal.x && offer.Z == goal.y && offer.From == from && Time.unscaledTime - offer.Made < 2f)
             return;
         bool told = offer != null && offer.Map == region && offer.X == goal.x && offer.Z == goal.y && offer.From == from && offer.Told;
         string scene = SceneOf(map, region);
-        Vector3 you = GameManager.GetPlayerTransform().position;
         Offer now = new() { Map = region, Scene = scene, X = goal.x, Z = goal.y, From = from, Made = Time.unscaledTime, Told = told };
         now.Name = scene != "" ? NameOf(scene) : "";
         if (now.Name == "")
@@ -194,6 +203,7 @@ public sealed partial class JourneysMod
         if (now.Route != null && now.Route.Count == 0)
             now.Route = null; // the same place under another name: nothing to plan
         now.Ways = now.Route == null ? 0 : Regions.Outdoors(now.Route, HasMap);
+        now.Rope = now.Route == null ? null : Regions.Rope(from, you.x, you.y, you.z, now.Route[0].X, now.Route[0].Z, true);
         if (offer == null || offer.Map != region || offer.X != goal.x || offer.Z != goal.y || (offer.Route == null) != (now.Route == null))
         {
             LoggerInstance.Msg(now.Route == null
@@ -204,18 +214,38 @@ public sealed partial class JourneysMod
         offer = now;
     }
 
+    /// <summary>The marker is in this region and no road leads there. If a rope is in between, the journey can go that far.</summary>
+    private void LookUp(string region, Vector2 goal, string from, Vector3 you)
+    {
+        Regions.Stop? rope = Link.Searching() ? null : Regions.Rope(from, you.x, you.y, you.z, goal.x, goal.y, false);
+        if (rope is not Regions.Stop stop)
+        {
+            (offer, ropeSince) = (null, 0f);
+            return;
+        }
+        if (ropeSince == 0f)
+            ropeSince = Time.unscaledTime;
+        if (Time.unscaledTime - ropeSince < 0.7f)
+            return; // Map Markers may only just be starting to look
+        if (offer != null && offer.Map == region && offer.X == goal.x && offer.Z == goal.y && offer.From == from)
+            return;
+        LoggerInstance.Msg($"Journey: {stop.What} at {stop.X:0}, {stop.Z:0} is between you and the marker.");
+        offer = new Offer { Map = region, Scene = from, X = goal.x, Z = goal.y, From = from, Made = Time.unscaledTime, Name = stop.What, Route = new List<Way>(), Rope = stop };
+        detail = "";
+    }
+
     /// <summary>What the whole way would cost, as far as it can be known from here. The roads in the other regions aren't known yet.</summary>
     private void ForecastFar(Offer to)
     {
         nextWords = Time.unscaledTime + 1f;
         Vector3 you = GameManager.GetPlayerTransform().position;
         List<Way> route = to.Route!;
-        float metres = Regions.Metres(route, you.x, you.z, 0, to.Whole ? route.Count : to.Ways + 1, to.Whole, to.X, to.Z);
+        float metres = to.Rope is Regions.Stop rope ? Regions.Metres(rope, you.x, you.z) : Regions.Metres(route, you.x, you.z, 0, to.Whole ? route.Count : to.Ways + 1, to.Whole, to.X, to.Z);
         float hours = Trip.HoursFor(metres, stride.Now());
         Need[] needs = Costs.Now();
         Fill(needs, hours);
         string through = "";
-        for (int i = 0; i < to.Ways && i < route.Count - 1; i++)
+        for (int i = 0; to.Rope == null && i < to.Ways && i < route.Count - 1; i++)
         {
             string name = NameOf(route[i].To);
             if (name != "")
@@ -224,14 +254,45 @@ public sealed partial class JourneysMod
         detail = $"Roughly {Pace.Metres(metres)}, about {Pace.Hours(hours)}";
         if (to.Whole)
             detail += through == "" ? "" : $", through {through}";
-        else
+        else if (to.Rope != null && route.Count > 0)
+            detail += $", as far as {to.Rope.Value.What}";
+        else if (to.Rope == null)
             detail += $", as far as {Passage(route[to.Ways].To)}";
         int first = Need.First(needs, hours);
-        warning = first >= 0 ? $"{needs[first].Trouble} after roughly {Pace.Metres(metres * needs[first].Lasts / hours)}" : to.Whole ? Regions.Caves(route, to.Ways, true, Here(), you.x, you.y, you.z, to.X, to.Z) ? "Leads through a cave, on foot" : "" : "From there you walk on yourself";
+        warning = first >= 0 ? $"{needs[first].Trouble} after roughly {Pace.Metres(metres * needs[first].Lasts / hours)}" : Rest(to);
+        if (Told(to))
+            warning = early.Text + (first >= 0 ? ". " + warning : "");
+    }
+
+    /// <summary>Whether you were told, about here, that the road to this place ends too soon.</summary>
+    private bool Told(Offer to) => early.Text != "" && early.Map == to.Map && early.X == to.X && early.Z == to.Z && early.From == Here()
+        && Vector3.Distance(earlyAt, GameManager.GetPlayerTransform().position) < 30f;
+
+    /// <summary>What's left to do yourself after the journey, so that it's known before it starts.</summary>
+    private static string Rest(Offer to)
+    {
+        List<Way> route = to.Route!;
+        if (to.Rope != null)
+            return route.Count > 0 && Regions.IsCave(route[0].To) ? "Then a rope and a cave, on foot" : "Then you climb";
+        if (to.Whole)
+            return "";
+        Way next = route[to.Ways];
+        if (!Regions.IsCave(next.To))
+            return "From there you walk on yourself";
+        if (to.Ways + 1 < route.Count)
+        {
+            Way on = route[to.Ways + 1];
+            bool goal = to.Ways + 2 >= route.Count;
+            if (Regions.Rope(on.To, on.ToX, on.ToY, on.ToZ, goal ? to.X : route[to.Ways + 2].X, goal ? to.Z : route[to.Ways + 2].Z, !goal) != null)
+                return "Then a cave and a rope, on foot";
+        }
+        return "Then a cave, on foot";
     }
 
     private static string Passage(string scene)
     {
+        if (Regions.IsCave(scene))
+            return "the cave";
         string name = NameOf(scene);
         return name != "" ? name : "the passage";
     }
@@ -411,7 +472,7 @@ public sealed partial class JourneysMod
                 {
                     if (!Link.Searching() && time - now.Since > 1.5f || time - now.Since > 60f)
                     {
-                        EndFar("no road was found", now.Cave != null ? "No road to the cave from here" : now.Last ? "No road to your marker from here" : $"No road to the way to {Passage(route[now.Leg].To)} from here", true);
+                        EndFar("no road was found", now.Rope != null ? "No road to the rope from here" : now.Last ? "No road to your marker from here" : $"No road to the way to {Passage(route[now.Leg].To)} from here", true);
                         return false;
                     }
                     return true;
@@ -470,10 +531,10 @@ public sealed partial class JourneysMod
     {
         List<Way> route = now.To.Route!;
         Vector3 you = GameManager.GetPlayerTransform().position;
-        now.Cave = null;
-        if (now.Last ? Regions.Cave(Here(), you.x, you.y, you.z, now.To.X, now.To.Z, false, out float mouthX, out float mouthZ)
-            : Regions.Cave(Here(), you.x, you.y, you.z, route[now.Leg].X, route[now.Leg].Z, true, out mouthX, out mouthZ))
-            return ToCave(now, map, here, you, mouthX, mouthZ);
+        now.Rope = now.Last ? Regions.Rope(Here(), you.x, you.y, you.z, now.To.X, now.To.Z, false)
+            : Regions.Rope(Here(), you.x, you.y, you.z, route[now.Leg].X, route[now.Leg].Z, true);
+        if (now.Rope is Regions.Stop rope)
+            return ToRope(now, map, here, you, rope);
         if (now.Last)
         {
             if (!string.Equals(here, now.To.Map, StringComparison.OrdinalIgnoreCase))
@@ -515,7 +576,7 @@ public sealed partial class JourneysMod
             Hide();
             if (now.Crossing)
                 return Cross(now, false);
-            EndFar("the rest is on foot", "From here you walk on yourself", true);
+            EndFar("the rest is on foot", OnFoot(way), true);
             return false;
         }
         if (!Link.Set(here, way.X, way.Z, 3f, true))
@@ -525,24 +586,24 @@ public sealed partial class JourneysMod
         return true;
     }
 
-    private const string ThroughCave = "Go through the cave, then set out again";
+    /// <summary>What you do yourself where the ways without a map begin. The far marker stays for the other side.</summary>
+    private static string OnFoot(Way way) => Regions.IsCave(way.To) ? "Go through the cave, then set out again" : "From here you walk on yourself";
 
-    /// <summary>A cave has no map and no road, so the journey brings you to its mouth. The far marker stays for the other side.</summary>
-    private bool ToCave(Far now, Panel_Map map, string here, Vector3 you, float x, float z)
+    /// <summary>The road can't climb, so the journey brings you to the rope. The far marker stays for the other end of it.</summary>
+    private bool ToRope(Far now, Panel_Map map, string here, Vector3 you, Regions.Stop rope)
     {
-        now.Cave = (x, z);
         now.Rest = 0f;
-        if (new Vector2(you.x - x, you.z - z).magnitude < 12f)
+        if (new Vector2(you.x - rope.X, you.z - rope.Z).magnitude < 12f)
         {
             map.OnCancel();
             Hide();
-            EndFar("you're at the cave", ThroughCave, true);
+            EndFar("you're at the rope", rope.Say, true);
             return false;
         }
-        if (!Link.Set(here, x, z, 3f, true))
+        if (!Link.Set(here, rope.X, rope.Z, 3f, true))
             return NoRoads();
-        lastSet = (here, x, z);
-        LoggerInstance.Msg($"Journey: the way on leads through the cave at {x:0}, {z:0}.");
+        lastSet = (here, rope.X, rope.Z);
+        LoggerInstance.Msg($"Journey: the way on leads over the rope at {rope.X:0}, {rope.Z:0}.");
         Go(now, Step.Road);
         return true;
     }
@@ -564,28 +625,45 @@ public sealed partial class JourneysMod
             return false;
         }
         bool close = true;
-        if (now.Cave is (float caveX, float caveZ))
+        float left = 0f;
+        string where = "";
+        if (now.Rope is Regions.Stop rope)
         {
             Spot end = road.Trail[road.Trail.Count - 1];
-            float left = new Vector2(end.X - caveX, end.Z - caveZ).magnitude;
-            close = left <= 15f;
-            if (!close)
-                LoggerInstance.Msg($"Journey: the road ends {left:0} m short of the cave, at {end.X:0}, {end.Y:0}, {end.Z:0}.");
+            left = new Vector2(end.X - rope.X, end.Z - rope.Z).magnitude;
+            (close, where) = (left <= rope.Reach, rope.What);
+            LoggerInstance.Msg($"Journey: the road ends {left:0} m from the rope, at {end.X:0}, {end.Y:0}, {end.Z:0}.");
         }
-        else if (!now.Last)
+        else if (now.Last)
+            (close, left, where) = (road.ShortBy <= Far.Short, road.ShortBy, "your marker");
+        else
         {
             Way way = now.To.Route![now.Leg];
             Spot end = road.Trail[road.Trail.Count - 1];
+            (left, where) = (new Vector2(end.X - way.X, end.Z - way.Z).magnitude, $"the way to {Passage(way.To)}");
             close = Mathf.Min(new Vector2(end.X - way.X, end.Z - way.Z).magnitude, new Vector2(end.X - way.DoorX, end.Z - way.DoorZ).magnitude) <= Close && Mathf.Abs(end.Y - way.DoorY) <= 15f;
             if (!close)
-                LoggerInstance.Msg($"Journey: the road ends {new Vector2(end.X - way.X, end.Z - way.Z).magnitude:0} m short of the way to {way.To}, at {end.X:0}, {end.Y:0}, {end.Z:0}.");
+                LoggerInstance.Msg($"Journey: the road ends {left:0} m short of the way to {way.To}, at {end.X:0}, {end.Y:0}, {end.Z:0}.");
         }
         now.Near = close;
+        string place = Here();
+        if (!close && road.Trail.Length - from >= 3f && !Told(now.To))
+        {
+            // never send you off on a road that doesn't get there without having said so
+            string say = left > 20f ? $"The road ends {Pace.Metres(left)} short of {where}" : $"The road ends below or above {where}";
+            early = (now.To.Map, now.To.X, now.To.Z, place, say);
+            earlyAt = GameManager.GetPlayerTransform().position;
+            EndFar($"{say}, and you're asked first", "", true);
+            detail = "";
+            Show(() => Bar.Say(LoggerInstance, say));
+            (shown, quietUntil) = (true, Time.unscaledTime + 3.5f);
+            return false;
+        }
         if (road.Trail.Length - from < 3f)
         {
             map.OnCancel();
             Hide();
-            if (now.Last && now.Cave == null)
+            if (now.Last && now.Rope == null)
             {
                 EndFar(road.ShortBy > Far.Short ? "the road goes no further" : "you're there", road.ShortBy > Far.Short ? "The road ends here" : "", road.ShortBy > Far.Short);
                 return false;
@@ -594,7 +672,7 @@ public sealed partial class JourneysMod
             return After(now, false);
         }
         now.Step = Step.Walk;
-        trip = new Trip(LoggerInstance, road, from, stride.Now()) { StayDark = now.Crossing && close && now.Cave == null };
+        trip = new Trip(LoggerInstance, road, from, stride.Now()) { StayDark = now.Crossing && close && now.Rope == null };
         return true;
     }
 
@@ -604,13 +682,13 @@ public sealed partial class JourneysMod
         Far? now = far;
         if (now == null || now.Step != Step.Walk)
             return;
-        if (now.Last && now.Cave == null)
+        if (now.Last && now.Rope == null)
         {
-            bool early = done.Reached && now.Plan!.ShortBy > Far.Short;
-            EndFar(early ? "the road goes no further" : done.Reached ? "you're there" : "the last road ended early", early ? "The road ends here" : "", early);
+            bool brief = done.Reached && now.Plan!.ShortBy > Far.Short;
+            EndFar(brief ? "the road goes no further" : done.Reached ? "you're there" : "the last road ended early", brief ? "The road ends here" : "", brief);
             return;
         }
-        if (now.Cave != null)
+        if (now.Rope != null)
         {
             if (done.Reached)
                 After(now, done.Dark);
@@ -636,11 +714,15 @@ public sealed partial class JourneysMod
     /// <summary>You stand at the end of this stretch's road.</summary>
     private bool After(Far now, bool dark)
     {
-        if (now.Cave != null)
+        if (now.Rope is Regions.Stop rope)
         {
             if (dark)
                 Light();
-            EndFar(now.Near ? "you're at the cave" : "the road doesn't go all the way to the cave", now.Near ? ThroughCave : "The way to the cave goes on from here on foot", true);
+            Vector3 you = GameManager.GetPlayerTransform().position;
+            float left = new Vector2(you.x - rope.X, you.z - rope.Z).magnitude;
+            // the road may end a little before it: then you're told how far it still is
+            string say = !now.Near ? "The way to the rope goes on from here on foot" : left > 20f ? $"The rope is about {Pace.Metres(left)} from here. {rope.Say}" : rope.Say;
+            EndFar(now.Near ? $"you're {left:0} m from the rope" : "the road doesn't go all the way to the rope", say, true);
             return false;
         }
         Way way = now.To.Route![now.Leg];
@@ -655,7 +737,7 @@ public sealed partial class JourneysMod
         {
             if (dark)
                 Light();
-            EndFar("the rest is on foot", "From here you walk on yourself", true);
+            EndFar("the rest is on foot", OnFoot(way), true);
             return false;
         }
         return Cross(now, dark);

@@ -35,12 +35,16 @@ internal static class Regions
         "HighwayMineTransitionZone|RuralRegion|MineExitPoint|1.64|-18.04|-14.09||||2646.96|199.58|2764.59|-0.731|-0.682|closed|starts switched off: TransitionZone\n" +
         "LakeRegion|Dam|DamInteriorEnterPoint||||1676.85|43.0|1386.49|1.17|0.19|2.88|-0.006|-1.0|open|story object DamDoor_ExteriorML\n" +
         "LakeRegion|MarshRegion|LakeRegionExitPoint|764.82|45.17|-148.06|766.18|45.17|-152.11|1759.23|-131.06|1102.91|-0.995|0.099|open|\n" +
+        "LakeRegion|MountainTownCaveB|MountainTownCaveBEnterPoint2|139.22|42.41|-93.51|139.34|42.36|-95.95|90.33|27.22|123.36|-0.28|-0.96|open|\n" +
         "LakeRegion|RavineTransitionZone|LakeRegionExitPoint|1789.96|45.17|1291.63|1798.12|45.17|1296.49|-1162.97|134.67|-115.7|0.995|-0.095|open|\n" +
         "MarshRegion|LakeRegion|MarshExitPoint|1765.6|-130.14|1102.9|1773.27|-130.14|1102.37|765.33|37.9|-141.64|0.485|0.875|open|\n" +
-        "MarshRegion|MountainTownRegion|MarshMTExitPoint|271.78|0.56|1571.65|277.46|0.56|1576.65|421.08|6.86|333.28|0.738|0.675|open|\n" +
+        "MarshRegion|MountainTownRegion|MarshMTExitPoint|271.78|0.56|1571.65|277.46|0.56|1576.65|421.08|6.86|333.28|0.738|0.675|closed|no way on foot: the Story has rocks between the marsh and this ledge\n" +
         "MarshRegion|TracksRegion|MarshExitPoint|-80.98|-126.54|843.8|-88.67|-126.54|843.8|667.61|234.12|1657.44|0.018|-1.0|open|\n" +
         "MineTransitionZone|RuralRegion|MineExitPoint|-92.22|-3.28|-63.44|-91.85|-3.28|-64.23|2646.96|199.58|2764.59|-0.731|-0.682|open|\n" +
-        "MountainTownRegion|MarshRegion|MiltonRegionExitPoint|410.91|14.43|327.36|396.16|14.43|308.74|264.68|-7.01|1571.82|-0.331|-0.944|open|\n" +
+        "MountainTownCaveB|LakeRegion|MountainTownCaveBExitPoint|92.29|28.89|125.71|92.84|28.89|126.55|130.11|35.73|-87.8|-0.261|0.965|open|\n" +
+        "MountainTownCaveB|MountainTownRegion|MountainTownCaveBExitPoint3|-113.01|21.43|76.68|-114.01|21.43|76.72|1769.66|350.35|997.21|-0.989|0.149|open|\n" +
+        "MountainTownRegion|MarshRegion|MiltonRegionExitPoint|410.91|14.43|327.36|396.16|14.43|308.74|264.68|-7.01|1571.82|-0.331|-0.944|closed|no way on foot: the Story has rocks between the marsh and this ledge\n" +
+        "MountainTownRegion|MountainTownCaveB|MountainTownCaveBEnterPoint3|1779.07|356.97|995.43|1785.04|356.86|994.43|-109.94|19.81|76.25|1.0|0.024|open|\n" +
         "RavineTransitionZone|LakeRegion|RavineExitPoint|-1178.84|142.04|-113.77|-1188.23|142.04|-112.33|1775.82|37.82|1284.18|-0.869|-0.494|open|\n" +
         "RuralRegion|CrashMountainRegion|CrashMountainEnterPoint|167.1|276.6|2506.71|161.38|276.6|2511.06|192.05|224.51|278.11|0.248|-0.969|open|\n" +
         "RuralRegion|DamCaveTransitionZone|DamCaveEnterPoint1|2679.81|153.31|694.16|2684.09|153.31|693.03|-73.9|18.7|139.4|0.997|-0.078|open|\n" +
@@ -60,6 +64,7 @@ internal static class Regions
         "LakeRegion|SCENENAME_MysteryLake|1\n" +
         "MarshRegion|SCENENAME_Marsh|1\n" +
         "MineTransitionZone|SCENENAME_Mine|0\n" +
+        "MountainTownCaveB|SCENENAME_Cave|0\n" +
         "MountainTownRegion|SCENENAME_MountainTownRegion|1\n" +
         "RavineTransitionZone|SCENENAME_Ravine|1\n" +
         "RuralRegion|SCENENAME_RuralRegion|1\n" +
@@ -185,52 +190,45 @@ internal static class Regions
         return count;
     }
 
-    /// <summary>
-    /// A part of a region that can't be walked to from the rest of it: a cave leads there, or a rope.
-    /// </summary>
+    /// <summary>A place where a journey has to stop, because you go on by hand and foot from there.</summary>
+    /// <param name="Reach">how many metres away from it still counts as being there</param>
+    public readonly record struct Stop(float X, float Z, float Reach, string What, string Say);
+
+    /// <summary>A part of a region that a rope leads up to. Nobody can walk there from the rest of the region.</summary>
     /// <param name="Low">below this height you're at the foot of it</param>
-    /// <param name="OutX">the cave's mouth outside of it</param>
-    /// <param name="InX">the cave's mouth inside of it</param>
-    private readonly record struct Shelf(string Scene, float MinX, float MinZ, float MaxX, float MaxZ, float Low, float OutX, float OutZ, float InX, float InZ)
+    private readonly record struct Shelf(string Scene, float MinX, float MinZ, float MaxX, float MaxZ, float Low, Stop Top, Stop Foot)
     {
         public bool Holds(float x, float z) => x >= MinX && x <= MaxX && z >= MinZ && z <= MaxZ;
     }
 
     private static readonly Shelf[] Shelves =
     {
-        // the way between Forlorn Muskeg and Milton starts some 60 m above a cliff
-        new("MarshRegion", 200f, 1325f, 420f, 1650f, -75f, 538.21f, 1651.84f, 299.97f, 1497.13f),
+        // Milton's end of the cave to Mystery Lake. The rope always hangs there. In the test the road along the top
+        // ended 78 m before it.
+        new("MountainTownRegion", 1240f, 780f, 1830f, 1080f, 285f,
+            new Stop(1265.7f, 863.5f, 95f, "the rope", "Climb down the rope, then set out again"),
+            new Stop(1263f, 873f, 15f, "the rope", "Climb up the rope, then set out again")),
     };
 
     /// <summary>
-    /// The mouth of the cave you have to go through first, if there's one between you and the goal. Of the goal only the
-    /// place on the map is known when it's a marker (sure is false); then one that seems to lie up there is tried directly.
+    /// The rope between you and the goal, if there is one. Of a marker only the place on the map is known (sure is false);
+    /// then one that seems to lie up there is tried directly.
     /// </summary>
-    public static bool Cave(string scene, float x, float y, float z, float goalX, float goalZ, bool sure, out float mouthX, out float mouthZ)
+    public static Stop? Rope(string scene, float x, float y, float z, float goalX, float goalZ, bool sure)
     {
-        (mouthX, mouthZ) = (0f, 0f);
         foreach (Shelf shelf in Shelves)
         {
             if (!string.Equals(shelf.Scene, scene, StringComparison.OrdinalIgnoreCase))
                 continue;
             bool up = shelf.Holds(x, z) && y > shelf.Low, there = shelf.Holds(goalX, goalZ);
-            if (up == there || there && !sure)
-                continue;
-            (mouthX, mouthZ) = up ? (shelf.InX, shelf.InZ) : (shelf.OutX, shelf.OutZ);
-            return true;
+            if (up != there && (sure || !there))
+                return up ? shelf.Top : shelf.Foot;
         }
-        return false;
+        return null;
     }
 
-    /// <summary>Whether a cave you have to walk through yourself lies on a journey.</summary>
-    public static bool Caves(IReadOnlyList<Way> route, int ways, bool toGoal, string from, float x, float y, float z, float goalX, float goalZ)
-    {
-        for (int i = 0; i < ways && i < route.Count; i++)
-        {
-            if (Cave(from, x, y, z, route[i].X, route[i].Z, true, out _, out _))
-                return true;
-            (from, x, y, z) = (route[i].To, route[i].ToX, route[i].ToY, route[i].ToZ);
-        }
-        return toGoal && Cave(from, x, y, z, goalX, goalZ, false, out _, out _);
-    }
+    /// <summary>Metres to a stop, as the first guess goes.</summary>
+    public static float Metres(Stop stop, float x, float z) => Flat(x, z, stop.X, stop.Z) * Winding;
+
+    public static bool IsCave(string scene) => Scenes.TryGetValue(scene, out var known) && known.Name == "SCENENAME_Cave";
 }
