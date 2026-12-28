@@ -13,9 +13,9 @@ using UnityEngine.Experimental.Rendering;
 using UnityEngine.Rendering;
 
 [assembly: AssemblyTitle("Scavenging")]
-[assembly: AssemblyVersion("2.10.2")]
-[assembly: AssemblyFileVersion("2.10.2")]
-[assembly: MelonInfo(typeof(ItemOutlines.ItemOutlinesMod), "Scavenging", "2.10.2", "Sondredd")]
+[assembly: AssemblyVersion("2.10.3")]
+[assembly: AssemblyFileVersion("2.10.3")]
+[assembly: MelonInfo(typeof(ItemOutlines.ItemOutlinesMod), "Scavenging", "2.10.3", "Sondredd")]
 [assembly: MelonGame("Hinterland", "TheLongDark")]
 
 namespace ItemOutlines;
@@ -41,7 +41,7 @@ internal static class Scavenging
         public float DimSight;
     }
 
-    // A full playthrough looted about 295 items in episode 1 and 250 in episode 2, so roughly 1100 in four episodes.
+    // A real playthrough looted about 295 items in episode 1 and 250 in episode 2, so roughly 1100 in four episodes.
     // The last level comes at about two thirds of that, which leaves time to play with it.
     public static readonly Level[] Levels =
     {
@@ -338,7 +338,10 @@ public sealed class ItemOutlinesMod : MelonMod
             if (!playing)
                 items = -1f; // another save may follow
 
-            if (playing && toggleKey.Value != KeyCode.None && Input.GetKeyDown(toggleKey.Value) && (Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl)))
+            // the outlines key works in the world only, not in menus such as the one where the key is chosen
+            bool keyDown = playing && toggleKey.Value != KeyCode.None && Input.GetKeyDown(toggleKey.Value)
+                && !InterfaceManager.IsOverlayActiveCached() && !GameManager.m_IsPaused;
+            if (keyDown && (Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl)))
             {
                 // to see whether drawing works at all, without waiting for a new item in good light
                 testUntil = Time.unscaledTime + 10f;
@@ -348,7 +351,7 @@ public sealed class ItemOutlinesMod : MelonMod
                 nextNote = Time.unscaledTime + 2.5f;
                 HUDMessage.AddMessage("Outline test: everything near you, for 10 seconds", false, false);
             }
-            else if (playing && toggleKey.Value != KeyCode.None && Input.GetKeyDown(toggleKey.Value))
+            else if (keyDown)
             {
                 enabled.Value = !enabled.Value;
                 HUDMessage.AddMessage(enabled.Value ? "Outlines on. " + Scavenging.Describe(Math.Max(0f, items)) : "Outlines off", false, false);

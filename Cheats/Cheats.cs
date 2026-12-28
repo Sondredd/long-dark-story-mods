@@ -8,9 +8,9 @@ using MelonLoader;
 using UnityEngine;
 
 [assembly: AssemblyTitle("Cheats")]
-[assembly: AssemblyVersion("1.7.1")]
-[assembly: AssemblyFileVersion("1.7.1")]
-[assembly: MelonInfo(typeof(Cheats.CheatsMod), "Cheats", "1.7.1", "Sondredd")]
+[assembly: AssemblyVersion("1.7.2")]
+[assembly: AssemblyFileVersion("1.7.2")]
+[assembly: MelonInfo(typeof(Cheats.CheatsMod), "Cheats", "1.7.2", "Sondredd")]
 [assembly: MelonGame("Hinterland", "TheLongDark")]
 
 namespace Cheats;
@@ -78,7 +78,7 @@ public sealed class CheatsMod : MelonMod
             new("Endless stamina", "", () => Stamina.On, () => Flip("stamina", Stamina.On = !Stamina.On), null, null),
             new("Fast walking", "", () => Speed.On, () => Flip("speed", Speed.On = !Speed.On), () => $"{Speed.Factor:0.#}x", Faster),
             new("Fast travel", Travel.Missing ? "Needs the Map Markers mod" : "Click a marker on the map", () => Travel.On, () => Flip("travel", Travel.On = !Travel.On && !Travel.Missing), null, null),
-            new("Bigger locker", $"{Locker.Kg:0} kg in the hunter's cabin", () => Locker.On, () => Flip("locker", Locker.On = !Locker.On), null, null),
+            new("Bigger locker", $"{Locker.Kg:0} kg in one locker of the story", () => Locker.On, () => Flip("locker", Locker.On = !Locker.On), null, null),
             new("Aurora", "Now at night, or tonight", null, StartAurora, null, null),
             new("Give items", "", null, OpenItems, null, null),
         };

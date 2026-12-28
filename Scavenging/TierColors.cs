@@ -189,7 +189,12 @@ internal static class TierColors
         }
         Panel_GearSelect? panel = pickerPanel.Get();
         if (panel == null || !panel.IsEnabled())
+        {
+            if (pickerLines)
+                PickerLines.Forget();
+            pickerLines = false;
             return;
+        }
         pickerLines = true;
         PickerLines.Keep(panel);
     }

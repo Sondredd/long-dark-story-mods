@@ -211,6 +211,7 @@ public static class Page
     private static readonly List<GameObject> resetParts = new();
     private static int scroll, chosen = -1, openedAt, heldTurn;
     private static Row? waiting, held;
+    private static KeyCode pressed; // while a key setting waits: the key that is down
     private static string reason = "", saidTip = "";
     private static float reasonAge, notesAge, backLit, resetLit, thumbHigh, nextHold, nextKeyHold, nextMoveHold;
     private static bool dragging, leaving;
@@ -290,7 +291,16 @@ public static class Page
             Il2CppSystem.Collections.Generic.List<BasicMenu.BasicMenuItemModel> made = menu.m_ItemModelList;
             if (made != null && made.Count > 0 && made[made.Count - 1] != null)
                 (normal, lit) = (made[made.Count - 1].m_NormalTint, made[made.Count - 1].m_HighlightTint);
-            menu.AddItem(ItemId, at, at, ItemText, ItemTip, "", action, normal, lit);
+            try
+            {
+                Room.For(menu, at + 1);
+            }
+            catch (Exception ex) // where the game has room of its own, the line still comes
+            {
+                log?.Warning($"No room could be made for the Mods line: {ex.Message}");
+            }
+            if (menu.AddItem(ItemId, at, at, ItemText, ItemTip, "", action, normal, lit) == null)
+                log?.Warning($"The game took no Mods line in Options: it has {at} lines and room for {menu.m_MenuItems?.Count ?? 0}.");
         }
         catch (Exception ex)
         {
@@ -372,6 +382,7 @@ public static class Page
         backFill = thumb = bar = resetLight = null;
         backText = tip = resetText = resetKey = null;
         waiting = held = null;
+        pressed = KeyCode.None;
         dragging = leaving = false;
         chosen = -1;
         scroll = 0;
@@ -1020,6 +1031,7 @@ public static class Page
         if (row.Kind != RowKind.Key)
             return false;
         waiting = row;
+        pressed = KeyCode.None;
         reason = "";
         reasonAge = 0f;
         GameAudioManager.PlayGUIButtonClick();
@@ -1041,9 +1053,16 @@ public static class Page
                 Fill();
             }
         }
-        KeyCode key = Settings.Pressed();
-        if (key == KeyCode.None)
+        // a key counts once it is let go: a mod that gets its new key while it is still going down would take that press as its own
+        if (pressed == KeyCode.None)
+        {
+            pressed = Settings.Pressed();
             return;
+        }
+        if (Input.GetKey(pressed))
+            return;
+        KeyCode key = pressed;
+        pressed = KeyCode.None;
         bool done = true;
         if (key == KeyCode.Escape)
             GameAudioManager.PlayGUIButtonBack();

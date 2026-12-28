@@ -26,7 +26,7 @@ internal static class GiveMenu
     private const float BarAt = 78f; // the scroll bar
     private const int SortRows = 8;
     private const float SortY = -238f, SortStep = 20f, SortGap = 15f, SortWide = 540f, ArrowWide = 15f;
-    private const float SideAt = 330f, SideWide = 404f, TextWide = 380f, PictureY = 62f, PictureWide = 166f;
+    private const float SideAt = 330f, SideWide = 404f, TextWide = 380f, PictureY = 62f, PictureWide = 166f, TextHigh = HeadY - 20f - PictureY - PictureWide / 2f + 2f;
     private const int StatRows = 8;
     private const float StatTop = -32f, StatHigh = 19f;
     private const float StripY = -160f, StripHigh = 66f, LabelY = -143f, PickY = -171f, ControlAside = 101f, LineWide = 160f, AddX = 467f, AddY = -237f;
@@ -265,7 +265,7 @@ internal static class GiveMenu
         UITexture? smudge = Stage.Piece(root, "backHeader", SideAt, HeadY + 6f, 200f, 158f, 3, Frost.Tint("FAFAFA", 0.45f));
         sideName = Stage.Text(root, model, "", SideAt, HeadY, 18, UIWidget.Pivot.Center, Stage.White);
         sideText = Stage.Text(root, model, "", SideAt, HeadY - 20f, 14, UIWidget.Pivot.Top, grey, (int)TextWide);
-        sideText.maxLineCount = 3;
+        sideText.maxLineCount = 0; // FitText sees to it
         sideNote = Stage.Text(root, model, "", SideAt, HeadY - 60f, 12, UIWidget.Pivot.Top, quiet, (int)TextWide);
         sideNote.maxLineCount = 2;
         sideText.spacingY = sideNote.spacingY = 2;
@@ -529,8 +529,8 @@ internal static class GiveMenu
         Stage.Write(sideName!, picked.Name.ToUpperInvariant());
         sideName!.color = picked.Ink;
         Stage.Fit(sideName, SideWide);
-        Stage.Write(sideText!, picked.Text);
         Stage.Write(sideNote!, picked.Note);
+        FitText(picked.Text, TextHigh - (string.IsNullOrWhiteSpace(picked.Note) ? 0f : sideNote!.printedSize.y + 5f));
         float under = HeadY - 20f - (string.IsNullOrWhiteSpace(picked.Text) ? 0f : sideText!.printedSize.y + 5f);
         sideNote!.transform.localPosition = new Vector3(SideAt, under, 0f);
         ShowStats();
@@ -553,6 +553,24 @@ internal static class GiveMenu
         }
         ShowAmount();
         ShowCondition();
+    }
+
+    /// <summary>Writes the description in the room above the picture: four lines, and smaller when it's longer than that.</summary>
+    private static void FitText(string text, float room)
+    {
+        sideText!.maxLineCount = 0;
+        for (int size = 14; ; size--)
+        {
+            sideText.fontSize = size;
+            Stage.Write(sideText, text);
+            if (sideText.printedSize.y <= room)
+                return;
+            if (size > 11)
+                continue;
+            sideText.maxLineCount = Math.Max(1, (int)(room / (size + sideText.spacingY))); // any smaller can't be read
+            Stage.Write(sideText, text);
+            return;
+        }
     }
 
     /// <summary>The game's own large picture of an item, or the small one when it has none.</summary>

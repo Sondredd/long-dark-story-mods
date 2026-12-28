@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Il2Cpp;
+using MelonLoader;
 using UnityEngine;
 
 namespace ItemOutlines;
@@ -24,6 +25,7 @@ internal static class PickerLines
     private static IntPtr listSeen;
     private static int countSeen;
     private static float side;
+    private static bool told;
 
     /// <summary>Every frame while the picker is open.</summary>
     public static void Keep(Panel_GearSelect panel)
@@ -33,22 +35,27 @@ internal static class PickerLines
         if (objects == null)
             return;
         int count = objects.Count;
-        if (objects.Pointer != listSeen || count != countSeen)
+        if (objects.Pointer != listSeen || count != countSeen || (tiles.Count > 0 && tiles[0].Flow == null))
         {
-            // the game makes the row anew each time it opens
+            // a new row
             listSeen = objects.Pointer;
             countSeen = count;
             tiles.Clear();
             for (int i = 0; i < count; i++)
             {
                 GameObject one = objects[i];
-                GearSelectCoverflow? flow = one != null ? one.GetComponent<GearSelectCoverflow>() : null;
+                GearSelectCoverflow? flow = one != null ? one.GetComponentInChildren<GearSelectCoverflow>(true) : null;
                 if (flow != null)
                     tiles.Add(new Tile { Flow = flow });
             }
             Transform back = panel.transform.Find("PanelContent/Coverflow/SelectedEffectL1/SelectionBack");
             UISprite? frame = back != null ? back.GetComponent<UISprite>() : null;
             side = frame != null && frame.height > 20 ? frame.height : UsualSide;
+            if (!told && count > 0)
+            {
+                told = true;
+                MelonLogger.Msg($"Picker: {tiles.Count} of {count} tiles found for the rarity lines.");
+            }
         }
 
         foreach (Tile tile in tiles)
@@ -63,6 +70,13 @@ internal static class PickerLines
         }
     }
 
+    /// <summary>The picker closed.</summary>
+    public static void Forget()
+    {
+        tiles.Clear();
+        listSeen = IntPtr.Zero;
+    }
+
     /// <summary>The setting was switched off.</summary>
     public static void Clear()
     {
@@ -71,8 +85,7 @@ internal static class PickerLines
             if (tile.Mark != null)
                 tile.Mark.gameObject.SetActive(false);
         }
-        tiles.Clear();
-        listSeen = IntPtr.Zero;
+        Forget();
     }
 
     private static void Set(Tile tile, int tier)

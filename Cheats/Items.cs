@@ -148,12 +148,21 @@ internal static class Items
 
     private static readonly HashSet<string> noPicture = new();
 
+    /// <summary>Things the game has no picture of their own for, and the thing whose picture they show instead. The same ones as in Map Markers.</summary>
+    private static readonly Dictionary<string, string> StandIns = new()
+    {
+        ["GEAR_BookA"] = "KnowledgePVbook1", ["GEAR_CompressionBandage"] = "HeavyBandage", ["GEAR_AccelerantGunpowder"] = "Accelerant",
+        ["GEAR_NewsprintBootStuffing"] = "Newsprint", ["GEAR_OldMansBeardHarvested"] = "OldMansBeard",
+    };
+
     /// <summary>The picture the game itself shows for it in the backpack.</summary>
     public static Texture? Icon(string gear)
     {
         try
         {
             Texture2D? got = gear == "" ? null : Utils.GetInventoryIconTextureFromPrefabName(gear, false);
+            if (got == null && StandIns.TryGetValue(gear, out string? other))
+                got = Utils.GetInventoryGridIconTexture("ico_GearItem__" + other);
             if (got == null && noPicture.Add(gear))
                 log.Msg($"Give items: the game has no picture for {gear}.");
             return got;
@@ -178,7 +187,11 @@ internal static class Items
     private static Sort By(string name, string stat, Func<float, string> show, bool highFirst = true) =>
         new(name, t => t.Stats.TryGetValue(stat, out float v) ? v : null, t => t.Stats.TryGetValue(stat, out float v) ? show(v) : "", highFirst);
 
-    private static string Say(float value) => value.ToString(Math.Abs(value) < 0.1f ? "0.###" : "0.##", CultureInfo.InvariantCulture);
+    private static string Say(float value)
+    {
+        string text = value.ToString(Math.Abs(value) < 0.1f ? "0.###" : "0.##", CultureInfo.InvariantCulture);
+        return text == "-0" ? "0" : text;
+    }
     private static string Signed(float value) => (value > 0f ? "+" : "") + Say(value);
     private static string Minutes(float value) => value < 60f ? $"{Math.Max(1f, value):0} min" : Say(value / 60f) + " h";
 

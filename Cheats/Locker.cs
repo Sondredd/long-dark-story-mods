@@ -6,7 +6,7 @@ using MelonLoader;
 namespace Cheats;
 
 /// <summary>
-/// The locker in the hunter's cabin at Mystery Lake holds more with the switch on, 300 kg unless set otherwise. The game doesn't save how much a container holds, and
+/// One storage locker of the story holds more with the switch on, 300 kg unless set otherwise. The game doesn't save how much a container holds, and
 /// doesn't check it when it loads one, so everything stays in the locker with this off or without the mod: you can take
 /// things out, and add new ones once it's below its usual limit.
 /// </summary>
@@ -40,7 +40,7 @@ internal static class Locker
     {
         log = logger;
         // Off for someone new. A settings file that already has it keeps what it says.
-        bigger = category.CreateEntry("BiggerLocker", false, "Bigger locker", "The storage locker in the hunter's cabin at Mystery Lake holds more than its usual 30 kg. Nothing is lost when this is off");
+        bigger = category.CreateEntry("BiggerLocker", false, "Bigger locker", "One storage locker of the story holds more than its usual 30 kg. Nothing is lost when this is off");
         size = category.CreateEntry("LockerKg", 300f, "Bigger locker size", "How many kg the bigger locker holds, 50 to 1000");
         // the Mods page in the game's options sets these directly
         bigger.OnEntryValueChanged.Subscribe((_, _) => due = true);

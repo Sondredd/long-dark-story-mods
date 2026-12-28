@@ -40,7 +40,7 @@ internal static class Known
     /// <summary>The order on the page: what you use all the time first, helpers last.</summary>
     public static readonly string[] Order =
     {
-        "Scavenging", "Map Markers", "Home Storage", "Story Tweaks", "Faster Actions", "Sleep Preview", "Journeys", "Save Backup", "Cheats", "Reports",
+        "Scavenging", "Map Markers", "Home Storage", "Story Tweaks", "Faster Actions", "Sleep Preview", "Journeys", "Save Snapshots", "Cheats", "Reports",
     };
 
     /// <summary>
@@ -56,7 +56,7 @@ internal static class Known
         ["FasterActions"] = "Long actions such as crafting, harvesting, repairing and sleeping go by several times faster for you. The game's clock runs along with them, so they cost the same hours, food and warmth as before.",
         ["SleepPreview"] = "The sleep menu shows how much rest the chosen hours give, when you get up, and about how warm, fed and thirsty you will be by then.",
         ["Journeys"] = "Travel on the map instead of walking every metre: set a marker, press the travel key and you go along the road in fast motion. It costs food, water and energy, wolves can ambush you, and small events ask for a choice.",
-        ["SaveBackup"] = "Copies all your saves into a dated folder each time the game starts, and keeps the newest copies. It only reads the saves. Going back to a copy is done by hand, and a note in the folder says how.",
+        ["SaveSnapshots"] = "Copies all your saves into a dated folder each time the game starts, and keeps the newest copies. It only reads the saves. Going back to a copy is done by hand, and a note in the folder says how.",
         ["Cheats"] = "A menu of cheats that are all off when the game starts: no weight limit, endless stamina, fast walking, fast travel from the map, and a window that gives you any ordinary item. Switching one off puts the game's own numbers back.",
         ["Reports"] = "A helper for finding bugs. One key saves a picture of the screen together with where you are and what the game and every mod were doing at that moment.",
     };
@@ -126,11 +126,11 @@ internal static class Known
         ["Journeys/Danger"] = new() { Label = "Wolf danger", Tip = "How often wolves find you on a trip; 2x is twice as often", Min = 0.25f, Max = 4f, Step = 0.25f, Unit = "x" },
         ["Journeys/WalkingSpeed"] = new() { Hide = true }, // measured by the mod
 
-        // Save Backup: it does its work when the game starts
-        ["SaveBackup/On"] = new() { Label = "Back up saves", Tip = "Copies your saves each time the game starts", When = When.NextStart },
-        ["SaveBackup/Keep"] = new() { Label = "Copies kept", Tip = "The newest copies that always stay", Min = 3f, Max = 30f, Step = 1f, When = When.NextStart },
-        ["SaveBackup/Days"] = new() { Label = "Days kept", Tip = "For this many days with a copy, the first copy of the day stays too", Min = 0f, Max = 30f, Step = 1f, When = When.NextStart },
-        ["SaveBackup/Folder"] = new() { Hide = true },
+        // Save Snapshots: it does its work when the game starts
+        ["SaveSnapshots/On"] = new() { Label = "Copy saves at game start", Tip = "Copies your saves to a dated folder each time the game starts. It only reads them", When = When.NextStart },
+        ["SaveSnapshots/Keep"] = new() { Label = "Newest copies kept", Tip = "This many of the newest copies always stay", Min = 3f, Max = 50f, Step = 1f, When = When.NextStart },
+        ["SaveSnapshots/Days"] = new() { Label = "Days kept", Tip = "The first copy of each of the last days you played stays too", Min = 0f, Max = 60f, Step = 1f, When = When.NextStart },
+        ["SaveSnapshots/Folder"] = new() { Hide = true },
 
         // Cheats
         ["Cheats/MenuKey"] = new() { Label = "Menu key", Tip = "Opens the cheats menu", When = When.NextStart, Key = true, CanBeEmpty = false },

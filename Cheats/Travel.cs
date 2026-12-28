@@ -572,6 +572,14 @@ internal static class Travel
         }
         Vector3 now = GameManager.GetPlayerObject().transform.position;
         float off = new Vector2(now.x - landing.x, now.z - landing.z).magnitude;
+        if (now.y > landing.y + 1.5f && off < 3f && Time.time < watchUntil - Watched + 0.5f)
+        {
+            // The game looks for the ground from high above you, so under a roof or a ledge it puts you on top of it.
+            // Setting you down once more without its help leaves you where you belong; the screen is still dark.
+            log.Msg($"Travel: put {now.y - landing.y:0.0} m too high, so down again.");
+            GameManager.GetPlayerManagerComponent().TeleportPlayer(landing + Vector3.up * 0.1f, turn);
+            return;
+        }
         if (now.y < landing.y - 4f && off < 6f)
         {
             watchUntil = -1f;

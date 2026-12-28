@@ -5,7 +5,7 @@ using MelonLoader;
 [assembly: AssemblyTitle("ModsPage")]
 [assembly: AssemblyVersion("1.1.0")]
 [assembly: AssemblyFileVersion("1.1.0")]
-[assembly: MelonInfo(typeof(ModsPage.ModsPageMod), "Mods Page", "1.1.1", "Sondredd")]
+[assembly: MelonInfo(typeof(ModsPage.ModsPageMod), "Mods Page", "1.1.2", "Sondredd")]
 [assembly: MelonGame("Hinterland", "TheLongDark")]
 
 namespace ModsPage;
