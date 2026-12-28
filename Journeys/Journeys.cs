@@ -7,9 +7,9 @@ using MelonLoader;
 using UnityEngine;
 
 [assembly: AssemblyTitle("Journeys")]
-[assembly: AssemblyVersion("1.5.2")]
-[assembly: AssemblyFileVersion("1.5.2")]
-[assembly: MelonInfo(typeof(Journeys.JourneysMod), "Journeys", "1.5.2", "Sondredd")]
+[assembly: AssemblyVersion("1.6.0")]
+[assembly: AssemblyFileVersion("1.6.0")]
+[assembly: MelonInfo(typeof(Journeys.JourneysMod), "Journeys", "1.6.0", "Sondredd")]
 [assembly: MelonGame("Hinterland", "TheLongDark")]
 [assembly: MelonAdditionalDependencies("MapMarkers")]
 

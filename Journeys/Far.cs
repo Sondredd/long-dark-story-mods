@@ -34,8 +34,10 @@ public sealed partial class JourneysMod
         public Step Step;
         public float Since, Calm, NextTry, Rest;
         public int Tries;
+        public const float Short = 45f; // metres missing at the end of a road that you're told about
         public bool Loaded;
         public bool Near;          // this stretch's road ends in front of the way
+        public (float X, float Z)? Cave; // this stretch only goes to a cave, and you walk through it yourself
         public Plan? Plan;
         public bool Last => Leg >= To.Route!.Count;
         public bool Crossing => Leg < To.Ways;
@@ -225,7 +227,7 @@ public sealed partial class JourneysMod
         else
             detail += $", as far as {Passage(route[to.Ways].To)}";
         int first = Need.First(needs, hours);
-        warning = first >= 0 ? $"{needs[first].Trouble} after roughly {Pace.Metres(metres * needs[first].Lasts / hours)}" : to.Whole ? "" : "From there you walk on yourself";
+        warning = first >= 0 ? $"{needs[first].Trouble} after roughly {Pace.Metres(metres * needs[first].Lasts / hours)}" : to.Whole ? Regions.Caves(route, to.Ways, true, Here(), you.x, you.y, you.z, to.X, to.Z) ? "Leads through a cave, on foot" : "" : "From there you walk on yourself";
     }
 
     private static string Passage(string scene)
@@ -409,7 +411,7 @@ public sealed partial class JourneysMod
                 {
                     if (!Link.Searching() && time - now.Since > 1.5f || time - now.Since > 60f)
                     {
-                        EndFar("no road was found", now.Last ? "No road to your marker from here" : $"No road to the way to {Passage(route[now.Leg].To)} from here", true);
+                        EndFar("no road was found", now.Cave != null ? "No road to the cave from here" : now.Last ? "No road to your marker from here" : $"No road to the way to {Passage(route[now.Leg].To)} from here", true);
                         return false;
                     }
                     return true;
@@ -468,6 +470,10 @@ public sealed partial class JourneysMod
     {
         List<Way> route = now.To.Route!;
         Vector3 you = GameManager.GetPlayerTransform().position;
+        now.Cave = null;
+        if (now.Last ? Regions.Cave(Here(), you.x, you.y, you.z, now.To.X, now.To.Z, false, out float mouthX, out float mouthZ)
+            : Regions.Cave(Here(), you.x, you.y, you.z, route[now.Leg].X, route[now.Leg].Z, true, out mouthX, out mouthZ))
+            return ToCave(now, map, here, you, mouthX, mouthZ);
         if (now.Last)
         {
             if (!string.Equals(here, now.To.Map, StringComparison.OrdinalIgnoreCase))
@@ -481,7 +487,7 @@ public sealed partial class JourneysMod
                 EndFar("you're there", "", false);
                 return false;
             }
-            if (!Link.Set(now.To.Map, now.To.X, now.To.Z, 2.5f))
+            if (!Link.Set(now.To.Map, now.To.X, now.To.Z, 2.5f, true))
                 return NoRoads();
             lastSet = (now.To.Map, now.To.X, now.To.Z);
             Go(now, Step.Road);
@@ -512,9 +518,31 @@ public sealed partial class JourneysMod
             EndFar("the rest is on foot", "From here you walk on yourself", true);
             return false;
         }
-        if (!Link.Set(here, way.X, way.Z, 3f))
+        if (!Link.Set(here, way.X, way.Z, 3f, true))
             return NoRoads();
         lastSet = (here, way.X, way.Z);
+        Go(now, Step.Road);
+        return true;
+    }
+
+    private const string ThroughCave = "Go through the cave, then set out again";
+
+    /// <summary>A cave has no map and no road, so the journey brings you to its mouth. The far marker stays for the other side.</summary>
+    private bool ToCave(Far now, Panel_Map map, string here, Vector3 you, float x, float z)
+    {
+        now.Cave = (x, z);
+        now.Rest = 0f;
+        if (new Vector2(you.x - x, you.z - z).magnitude < 12f)
+        {
+            map.OnCancel();
+            Hide();
+            EndFar("you're at the cave", ThroughCave, true);
+            return false;
+        }
+        if (!Link.Set(here, x, z, 3f, true))
+            return NoRoads();
+        lastSet = (here, x, z);
+        LoggerInstance.Msg($"Journey: the way on leads through the cave at {x:0}, {z:0}.");
         Go(now, Step.Road);
         return true;
     }
@@ -536,7 +564,15 @@ public sealed partial class JourneysMod
             return false;
         }
         bool close = true;
-        if (!now.Last)
+        if (now.Cave is (float caveX, float caveZ))
+        {
+            Spot end = road.Trail[road.Trail.Count - 1];
+            float left = new Vector2(end.X - caveX, end.Z - caveZ).magnitude;
+            close = left <= 15f;
+            if (!close)
+                LoggerInstance.Msg($"Journey: the road ends {left:0} m short of the cave, at {end.X:0}, {end.Y:0}, {end.Z:0}.");
+        }
+        else if (!now.Last)
         {
             Way way = now.To.Route![now.Leg];
             Spot end = road.Trail[road.Trail.Count - 1];
@@ -549,16 +585,16 @@ public sealed partial class JourneysMod
         {
             map.OnCancel();
             Hide();
-            if (now.Last)
+            if (now.Last && now.Cave == null)
             {
-                EndFar("you're there", "", false);
+                EndFar(road.ShortBy > Far.Short ? "the road goes no further" : "you're there", road.ShortBy > Far.Short ? "The road ends here" : "", road.ShortBy > Far.Short);
                 return false;
             }
             now.Near = close && road.Trouble == "" && !road.Ice;
             return After(now, false);
         }
         now.Step = Step.Walk;
-        trip = new Trip(LoggerInstance, road, from, stride.Now()) { StayDark = now.Crossing && close };
+        trip = new Trip(LoggerInstance, road, from, stride.Now()) { StayDark = now.Crossing && close && now.Cave == null };
         return true;
     }
 
@@ -568,9 +604,18 @@ public sealed partial class JourneysMod
         Far? now = far;
         if (now == null || now.Step != Step.Walk)
             return;
-        if (now.Last)
+        if (now.Last && now.Cave == null)
         {
-            EndFar(done.Reached ? "you're there" : "the last road ended early", "", false);
+            bool early = done.Reached && now.Plan!.ShortBy > Far.Short;
+            EndFar(early ? "the road goes no further" : done.Reached ? "you're there" : "the last road ended early", early ? "The road ends here" : "", early);
+            return;
+        }
+        if (now.Cave != null)
+        {
+            if (done.Reached)
+                After(now, done.Dark);
+            else
+                EndFar("the trip ended on the way", "", true);
             return;
         }
         if (!done.Reached)
@@ -591,6 +636,13 @@ public sealed partial class JourneysMod
     /// <summary>You stand at the end of this stretch's road.</summary>
     private bool After(Far now, bool dark)
     {
+        if (now.Cave != null)
+        {
+            if (dark)
+                Light();
+            EndFar(now.Near ? "you're at the cave" : "the road doesn't go all the way to the cave", now.Near ? ThroughCave : "The way to the cave goes on from here on foot", true);
+            return false;
+        }
         Way way = now.To.Route![now.Leg];
         if (!now.Near)
         {

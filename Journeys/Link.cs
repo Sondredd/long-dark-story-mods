@@ -24,7 +24,7 @@ internal static class Link
 
     // Map Markers 2.13 and newer: its public MapRoad, whose names stay. Older ones are read by their inner names.
     private static PropertyInfo? apiRegion, apiGoal, apiSearching, apiShort;
-    private static MethodInfo? apiPoints, apiTo;
+    private static MethodInfo? apiPoints, apiTo, apiToClosest; // the last one since Map Markers 2.14.1
     private static bool api;
     private static Vector3[]? kept; // the road as it was last handed out, so the same road is the same thing
     private static bool looked;
@@ -54,6 +54,7 @@ internal static class Link
         const BindingFlags Open = BindingFlags.Public | BindingFlags.Static;
         (apiRegion, apiGoal, apiSearching, apiShort) = (stable?.GetProperty("Region", Open), stable?.GetProperty("Goal", Open), stable?.GetProperty("Searching", Open), stable?.GetProperty("ShortBy", Open));
         (apiPoints, apiTo) = (stable?.GetMethod("Points", Open, null, Type.EmptyTypes, null), stable?.GetMethod("To", Open, null, new[] { typeof(string), typeof(float), typeof(float), typeof(float) }, null));
+        apiToClosest = stable?.GetMethod("ToClosest", Open, null, new[] { typeof(string), typeof(float), typeof(float), typeof(float) }, null);
         api = apiRegion != null && apiGoal != null && apiSearching != null && apiShort != null && apiPoints != null && apiTo != null;
         if (api)
         {
@@ -150,12 +151,15 @@ internal static class Link
     /// <summary>Journeys across regions set the marker themselves, one stretch after the other.</summary>
     public static bool CanSet => api || to != null && roadOf?.GetValue(layer) != null;
 
-    /// <summary>False when Map Markers doesn't take it: its roads are switched off.</summary>
-    public static bool Set(string region, float x, float z, float reach)
+    /// <summary>
+    /// False when Map Markers doesn't take it: its roads are switched off. With closest, a goal that can't be reached
+    /// gets a road to the nearest spot that can, if this Map Markers knows how.
+    /// </summary>
+    public static bool Set(string region, float x, float z, float reach, bool closest = false)
     {
         kept = null;
         if (api)
-            return (bool)apiTo!.Invoke(null, new object[] { region, x, z, reach })!;
+            return (bool)(closest && apiToClosest != null ? apiToClosest : apiTo!).Invoke(null, new object[] { region, x, z, reach })!;
         to!.Invoke(roadOf!.GetValue(layer), new object[] { region, x, z, reach });
         return true;
     }

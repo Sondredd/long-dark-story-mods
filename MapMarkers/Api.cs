@@ -12,7 +12,7 @@ namespace MapMarkers;
 public static class MapRoad
 {
     /// <summary>Counts up when this part gets something new, so another mod can ask for what it needs.</summary>
-    public const int Level = 1;
+    public const int Level = 2; // 2: ToClosest
 
     /// <summary>The map (region) the marker is on, as the game names it, or "" when there's no marker.</summary>
     public static string Region => MapMarkersMod.RoadNow?.Region ?? "";
@@ -46,7 +46,8 @@ public static class MapRoad
 
     /// <summary>
     /// Puts the marker at x and z on a region's map and looks for the road from where the player is; "reach" is how
-    /// near the road has to get, in metres. False when the road is switched off or the map hasn't been opened yet in
+    /// near the road has to get, in metres. A long road can take a while (Searching), up to about 15 seconds where
+    /// there's none; the map stays smooth meanwhile. False when the road is switched off or the map hasn't been opened yet in
     /// this game. On another region's map the marker is kept, without a road.
     /// </summary>
     public static bool To(string region, float x, float z, float reach)
@@ -54,7 +55,20 @@ public static class MapRoad
         Road? road = MapMarkersMod.RoadNow;
         if (road == null)
             return false;
-        road.To(region, x, z, reach);
+        road.To(region, x, z, reach, true);
+        return true;
+    }
+
+    /// <summary>
+    /// The same as To, but when the marker can't be reached the road leads to the closest spot that can, as the crow
+    /// flies, however far that is. ShortBy then says how much is missing; Points is empty when nothing brings you nearer.
+    /// </summary>
+    public static bool ToClosest(string region, float x, float z, float reach)
+    {
+        Road? road = MapMarkersMod.RoadNow;
+        if (road == null)
+            return false;
+        road.To(region, x, z, reach, true, true);
         return true;
     }
 

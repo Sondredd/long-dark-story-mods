@@ -45,18 +45,21 @@ internal sealed class RoadSearch
     /// <summary>What has been seen from one end.</summary>
     private sealed class Side
     {
-        public readonly Dictionary<long, Node> Known = new(4096);
+        private readonly Dictionary<long, Node>[] parts = new Dictionary<long, Node>[64]; // see RoadGround
         public PriorityQueue<Node, float> Open = new();
         public float AimX, AimZ;
         public int Looked;
 
         public float Left(Step3 at) => MathF.Sqrt((at.X - AimX) * (at.X - AimX) + (at.Z - AimZ) * (at.Z - AimZ));
 
-        public static long Key(int column, int line) => (long)column << 32 | (uint)line;
+        private static int Part(int column, int line) => ((column >> 5) * 7 + (line >> 5) * 13) & 63;
+
+        /// <summary>The floors seen at a place, linked by Other.</summary>
+        public Node? First(int column, int line) => parts[Part(column, line)]?.GetValueOrDefault(RoadGround.Key(column, line));
 
         public Node? At(int column, int line, float y)
         {
-            Node? node = Known.GetValueOrDefault(Key(column, line));
+            Node? node = First(column, line);
             while (node != null && MathF.Abs(node.At.Y - y) >= Floor)
                 node = node.Other;
             return node;
@@ -65,8 +68,9 @@ internal sealed class RoadSearch
         public Node Add(int column, int line, Step3 at, float cost)
         {
             Node node = new() { Column = column, Line = line, At = at, Cost = cost };
-            Known.TryGetValue(Key(column, line), out node.Other);
-            Known[Key(column, line)] = node;
+            Dictionary<long, Node> part = parts[Part(column, line)] ??= new Dictionary<long, Node>();
+            part.TryGetValue(RoadGround.Key(column, line), out node.Other);
+            part[RoadGround.Key(column, line)] = node;
             return node;
         }
 
@@ -107,6 +111,9 @@ internal sealed class RoadSearch
 
     public int Looked => you.Looked + goal.Looked;
     public bool Finished { get; private set; }
+
+    /// <summary>Settles for the closest spot however far from the goal it is, as long as it brings you nearer.</summary>
+    public bool Anyhow { get; init; }
 
     /// <summary>In a few words what happened, for the log.</summary>
     public string Story { get; private set; } = "";
@@ -346,7 +353,7 @@ internal sealed class RoadSearch
     private bool Step(Side side, Node node, int dx, int dz, float length, float extra, int small)
     {
         int column = node.Column + dx, line = node.Line + dz;
-        for (Node? n = side.Known.GetValueOrDefault(Side.Key(column, line)); n != null; n = n.Other)
+        for (Node? n = side.First(column, line); n != null; n = n.Other)
         {
             if (n.Done && MathF.Abs(n.At.Y - node.At.Y) < 2f)
                 return true; // been there; about half of all steps, and each one saved is a dozen questions to the game
@@ -369,7 +376,7 @@ internal sealed class RoadSearch
     /// <summary>The goal itself can't be reached: the closest spot will do, if it's really close.</summary>
     private void Settle(string why)
     {
-        if (best != null && best.From != null && ToGo <= Widest * Cell && ToGo < 0.7f * Away(start))
+        if (best != null && best.From != null && (Anyhow || ToGo <= Widest * Cell) && ToGo < 0.7f * Away(start))
             Arrive(best, why);
         else
         {

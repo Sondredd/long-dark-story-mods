@@ -184,4 +184,53 @@ internal static class Regions
             count++;
         return count;
     }
+
+    /// <summary>
+    /// A part of a region that can't be walked to from the rest of it: a cave leads there, or a rope.
+    /// </summary>
+    /// <param name="Low">below this height you're at the foot of it</param>
+    /// <param name="OutX">the cave's mouth outside of it</param>
+    /// <param name="InX">the cave's mouth inside of it</param>
+    private readonly record struct Shelf(string Scene, float MinX, float MinZ, float MaxX, float MaxZ, float Low, float OutX, float OutZ, float InX, float InZ)
+    {
+        public bool Holds(float x, float z) => x >= MinX && x <= MaxX && z >= MinZ && z <= MaxZ;
+    }
+
+    private static readonly Shelf[] Shelves =
+    {
+        // the way between Forlorn Muskeg and Milton starts some 60 m above a cliff
+        new("MarshRegion", 200f, 1325f, 420f, 1650f, -75f, 538.21f, 1651.84f, 299.97f, 1497.13f),
+    };
+
+    /// <summary>
+    /// The mouth of the cave you have to go through first, if there's one between you and the goal. Of the goal only the
+    /// place on the map is known when it's a marker (sure is false); then one that seems to lie up there is tried directly.
+    /// </summary>
+    public static bool Cave(string scene, float x, float y, float z, float goalX, float goalZ, bool sure, out float mouthX, out float mouthZ)
+    {
+        (mouthX, mouthZ) = (0f, 0f);
+        foreach (Shelf shelf in Shelves)
+        {
+            if (!string.Equals(shelf.Scene, scene, StringComparison.OrdinalIgnoreCase))
+                continue;
+            bool up = shelf.Holds(x, z) && y > shelf.Low, there = shelf.Holds(goalX, goalZ);
+            if (up == there || there && !sure)
+                continue;
+            (mouthX, mouthZ) = up ? (shelf.InX, shelf.InZ) : (shelf.OutX, shelf.OutZ);
+            return true;
+        }
+        return false;
+    }
+
+    /// <summary>Whether a cave you have to walk through yourself lies on a journey.</summary>
+    public static bool Caves(IReadOnlyList<Way> route, int ways, bool toGoal, string from, float x, float y, float z, float goalX, float goalZ)
+    {
+        for (int i = 0; i < ways && i < route.Count; i++)
+        {
+            if (Cave(from, x, y, z, route[i].X, route[i].Z, true, out _, out _))
+                return true;
+            (from, x, y, z) = (route[i].To, route[i].ToX, route[i].ToY, route[i].ToZ);
+        }
+        return toGoal && Cave(from, x, y, z, goalX, goalZ, false, out _, out _);
+    }
 }

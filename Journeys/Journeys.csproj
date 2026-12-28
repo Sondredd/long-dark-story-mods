@@ -21,6 +21,7 @@
     <Reference Include="$(GameDir)/UnityEngine.CoreModule.dll" Private="false" />
     <Reference Include="$(GameDir)/UnityEngine.TextRenderingModule.dll" Private="false" />
     <Reference Include="$(GameDir)/UnityEngine.PhysicsModule.dll" Private="false" />
+    <Reference Include="$(GameDir)/UnityEngine.AIModule.dll" Private="false" />
     <Reference Include="$(GameDir)/UnityEngine.ScreenCaptureModule.dll" Private="false" />
     <Reference Include="$(GameDir)/UnityEngine.InputLegacyModule.dll" Private="false" />
     <Compile Include="../MapMarkers/RoadRules.cs" Link="RoadRules.cs" />

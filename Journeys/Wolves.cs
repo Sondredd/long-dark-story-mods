@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Il2Cpp;
 using MelonLoader;
 using UnityEngine;
+using UnityEngine.AI;
 
 namespace Journeys;
 
@@ -19,6 +20,9 @@ internal static class Wolves
     private static readonly List<BaseAi> coming = new();
     private static float noticeAt = -1f, checkAt = -1f;
     private static MelonLogger.Instance log = null!;
+    private static NavMeshPath? way;
+    private static string trouble = "";
+    private static bool blind;
 
     /// <summary>What the last ambush was, for the words on the screen: "bear", "pack" or "wolf".</summary>
     public static string Kind { get; private set; } = "";
@@ -141,7 +145,7 @@ internal static class Wolves
             return false;
         if (!Place(you, ahead, plan, out Vector3 spot))
         {
-            log.Msg($"Wolves: no good spot for one around {you.x:0}, {you.y:0}, {you.z:0}, so none came.");
+            log.Msg($"Wolves: no good spot for one around {you.x:0}, {you.y:0}, {you.z:0} ({trouble}), so none came yet.");
             return false;
         }
         if (Bear(you, spot, plan))
@@ -167,6 +171,8 @@ internal static class Wolves
                     if (!plan.Look(to.x, spot.y + 4f, to.z, 9f, out float y, out _))
                         continue;
                     to.y = y;
+                    if (!Walkable(to, 3f, out to))
+                        continue;
                 }
                 spots.Add(to);
             }
@@ -195,9 +201,9 @@ internal static class Wolves
         MoveAgent agent = wolf.GetMoveAgent();
         bool there = agent != null && agent.Warp(spot, 4f, true, -1);
         float away = Vector3.Distance(wolf.transform.position, you);
-        if ((there || fresh) && away > Closest - 6f && away < Furthest + 15f && wolf.CanPathfindToPosition(you))
+        if ((there || fresh) && away > Closest - 8f && away < Furthest + 15f)
             return wolf;
-        log.Msg($"Wolves: one can't get to you ({away:0} m away, moved {there}, new {fresh}), so it stays out of it.");
+        log.Msg($"Wolves: one isn't where it should be ({away:0} m away, moved {there}, new {fresh}), so it stays out of it.");
         if (fresh)
         {
             wolf.SetAiMode(AiMode.Flee); // never seen; the game keeps it for later, like any that went out of sight
@@ -241,29 +247,98 @@ internal static class Wolves
 
     private static Vector3 Flat(Vector3 way) => new(way.x, 0f, way.z);
 
-    /// <summary>Somewhere ahead or to the side, with ground, and best where you can see it.</summary>
+    /// <summary>
+    /// The nearest spot animals can walk on. Not AiUtils.FindNearestGroundAndNavmeshFor: that one looks straight down from
+    /// exactly the point it's given, so a point on the ground finds nothing.
+    /// </summary>
+    private static bool Walkable(Vector3 at, float within, out Vector3 point)
+    {
+        point = at;
+        if (NavMesh.SamplePosition(at, out NavMeshHit hit, within, NavMesh.AllAreas))
+            point = hit.position;
+        else
+            return false;
+        return true;
+    }
+
+    /// <summary>Whether an animal can walk from there to here, and not by a way around that takes it half a minute.</summary>
+    private static bool Joined(Vector3 there, Vector3 here)
+    {
+        if (blind)
+            return true;
+        try
+        {
+            way ??= new NavMeshPath();
+            if (!NavMesh.CalculatePath(there, here, NavMesh.AllAreas, way) || way.status != NavMeshPathStatus.PathComplete)
+                return false;
+        }
+        catch (Exception ex)
+        {
+            blind = true; // then only the ground counts
+            log.Warning($"Wolves: can't look for their way to you: {ex.Message}");
+            return true;
+        }
+        var corners = way.corners;
+        float metres = 0f;
+        for (int i = 1; i < corners.Length; i++)
+            metres += Vector3.Distance(corners[i - 1], corners[i]);
+        return metres < Vector3.Distance(there, here) * 2f + 15f;
+    }
+
+    /// <summary>
+    /// Somewhere ahead or to the side, on ground the animals walk on, with a way to you, and best where you can see it.
+    /// When there's nothing like that, anywhere around you and a little nearer or further.
+    /// </summary>
     private static bool Place(Vector3 you, Vector3 ahead, Plan plan, out Vector3 spot)
     {
         spot = default;
-        bool any = false;
-        Vector3 way = Flat(ahead).normalized;
-        for (int i = 0; i < 40; i++)
+        trouble = "";
+        if (!Walkable(you, 2f, out Vector3 feet))
         {
-            float turn = (25f + 75f * (float)dice.NextDouble()) * (dice.Next(2) == 0 ? -1f : 1f), far = Mathf.Lerp(Closest + 4f, Furthest, (float)dice.NextDouble());
-            Vector3 to = you + Quaternion.Euler(0f, turn, 0f) * way * far;
-            if (!plan.Look(to.x, you.y + 25f, to.z, 50f, out float y, out float flat) || flat < 0.75f)
+            trouble = "animals can't get to where you are";
+            return false;
+        }
+        bool any = false;
+        int bare = 0, steep = 0, off = 0, apart = 0;
+        Vector3 forward = Flat(ahead).normalized;
+        for (int i = 0; i < 60; i++)
+        {
+            bool wide = i >= 30;
+            if (wide && any)
+                return true;
+            float turn = wide ? 360f * (float)dice.NextDouble() : (25f + 75f * (float)dice.NextDouble()) * (dice.Next(2) == 0 ? -1f : 1f);
+            float far = Mathf.Lerp(wide ? Closest : Closest + 4f, wide ? Furthest + 6f : Furthest, (float)dice.NextDouble());
+            Vector3 to = you + Quaternion.Euler(0f, turn, 0f) * forward * far;
+            if (!plan.Look(to.x, you.y + 25f, to.z, 50f, out float y, out float flat))
+            {
+                bare++;
                 continue;
+            }
+            if (flat < (wide ? 0.65f : 0.75f))
+            {
+                steep++;
+                continue;
+            }
             to.y = y;
-            if (!AiUtils.FindNearestGroundAndNavmeshFor(to, out Vector3 floor, out Vector3 _) || Vector3.Distance(floor, to) > 5f)
+            if (!Walkable(to, 3f, out Vector3 floor))
+            {
+                off++;
                 continue;
+            }
             float away = Vector3.Distance(floor, you);
-            if (away < Closest || away > Furthest + 6f)
+            if (away < Closest - 2f || away > Furthest + 10f)
                 continue;
+            if (!Joined(floor, feet))
+            {
+                apart++;
+                continue;
+            }
             spot = floor;
             any = true;
             if (!Physics.Linecast(you + Vector3.up * 1.5f, floor + Vector3.up * 0.8f, plan.Solid, QueryTriggerInteraction.Ignore))
                 return true;
         }
+        trouble = any ? "" : $"no ground {bare}, too steep {steep}, not for animals {off}, no way to you {apart}";
         return any;
     }
 

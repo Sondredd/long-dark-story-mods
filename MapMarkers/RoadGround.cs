@@ -27,7 +27,7 @@ internal sealed class RoadGround
         public byte Room;          // 0 not asked, 1 free, 2 blocked
     }
 
-    private readonly Dictionary<long, Spot> known = new(16384);
+    private readonly Dictionary<long, Spot>[] pieces = NewPieces(); // many small ones: growing one big one would stop a frame
     private readonly Ray ray;
     private readonly Body blocked;
     private readonly float startX, startZ, step, lift, flattest;
@@ -43,6 +43,22 @@ internal sealed class RoadGround
         flattest = MathF.Cos(steep * MathF.PI / 180f);
     }
 
+    private static Dictionary<long, Spot>[] NewPieces()
+    {
+        var all = new Dictionary<long, Spot>[64];
+        for (int i = 0; i < all.Length; i++)
+            all[i] = new Dictionary<long, Spot>(256);
+        return all;
+    }
+
+    /// <summary>
+    /// A number for each place. Multiplied, because a dictionary mixes the two halves of a long with xor: without it,
+    /// places along a diagonal all land in the same drawer and a long search spends most of its time in there.
+    /// </summary>
+    internal static long Key(int column, int line) => unchecked(((long)column << 32 | (uint)line) * -7046029254386353131L);
+
+    private Dictionary<long, Spot> Known(int column, int line) => pieces[((column >> 4) * 7 + (line >> 4) * 13) & 63];
+
     /// <summary>How much a slope rises for each metre, from how flat it is (1 is level).</summary>
     private static float Climb(float flat) => flat <= 0.01f ? 100f : MathF.Sqrt(MathF.Max(0f, 1f - flat * flat)) / flat;
 
@@ -51,7 +67,7 @@ internal sealed class RoadGround
     {
         float gridX = (x - startX) / Grid, gridZ = (z - startZ) / Grid;
         int column = (int)MathF.Round(gridX), line = (int)MathF.Round(gridZ);
-        if (MathF.Abs(gridX - column) < 0.02f && MathF.Abs(gridZ - line) < 0.02f && known.TryGetValue((long)column << 32 | (uint)line, out Spot spot)
+        if (MathF.Abs(gridX - column) < 0.02f && MathF.Abs(gridZ - line) < 0.02f && Known(column, line).TryGetValue(Key(column, line), out Spot spot)
             && spot.Top != float.MinValue && MathF.Abs(spot.Y - y) < 0.05f)
             return spot.Flat;
         Asked++;
@@ -78,7 +94,7 @@ internal sealed class RoadGround
             ref Spot spot = ref own;
             if (on)
             {
-                spot = ref CollectionsMarshal.GetValueRefOrAddDefault(known, (long)column << 32 | (uint)line, out there);
+                spot = ref CollectionsMarshal.GetValueRefOrAddDefault(Known(column, line), Key(column, line), out there);
                 if (!there)
                     spot.Top = float.MinValue;
             }

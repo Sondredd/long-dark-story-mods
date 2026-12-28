@@ -44,6 +44,8 @@ internal sealed class Trip
     private float closeAt = -1f;
     private string after = "";         // said once you can see again
     private Vector3? toWolf;
+    private float huntedUntil, nextTry;
+    private const float Hunted = 200f; // metres
 
     // what happens on the way
     private static readonly Queue<string> lately = new(); // the last few, so the same one doesn't come back at once
@@ -290,11 +292,20 @@ internal sealed class Trip
         if (piece >= plan.Closeness.Count || !Switches.Ambushes)
             return false;
         float close = plan.Closeness[piece];
-        if (!Wolves.Roll(Hazards.Chance(close, Hazards.Piece, walked - begin, keen * (walked < waryUntil ? wary : 1f), plan.AnyWolves)) || !Wolves.About())
+        // once they're after you, a bad spot for it only puts it off: they try again further along
+        bool hunted = walked < huntedUntil;
+        if (hunted && walked < nextTry)
+            return false;
+        if (!hunted && !Wolves.Roll(Hazards.Chance(close, Hazards.Piece, walked - begin, keen * (walked < waryUntil ? wary : 1f), plan.AnyWolves)) || !Wolves.About())
             return false;
         HuntingGround? ground = Hazards.Closest(plan.Grounds, you.x, you.z, out _);
         if (ground == null || !Wolves.Ambush(ground, you, heading, plan, out Vector3 from))
+        {
+            if (!hunted)
+                huntedUntil = walked + Hunted;
+            nextTry = walked + 30f;
             return false;
+        }
         toWolf = from;
         End($"wolves after {walked - begin:0} m, closeness {close:0.00}", Wolves.Kind == "bear" ? "A bear has found you" : Wolves.Kind == "pack" ? "A pack is hunting you" : "Something is hunting you");
         return true;

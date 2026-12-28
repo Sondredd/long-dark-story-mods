@@ -5,9 +5,9 @@ Ten free mods by **Sondredd** for the Story mode (Wintermute) of The Long Dark. 
 | Folder | Version | What it does |
 |---|---|---|
 | `Scavenging` | 2.10.3 | Outlines loot in rarity colours, sorts the backpack, adds a skills page |
-| `MapMarkers` | 2.14.0 | Places, markers and roads on the map. **Its data and source contain story spoilers** |
+| `MapMarkers` | 2.14.1 | Places, markers and roads on the map. **Its data and source contain story spoilers** |
 | `HomeStorage` | 1.10.2 | Shared storage at home, quick stack, drying racks |
-| `Journeys` | 1.5.2 | Travel along the map's roads, with costs, events and ambushes. Needs Map Markers |
+| `Journeys` | 1.6.0 | Travel along the map's roads, with costs, events and ambushes. Needs Map Markers |
 | `StoryTweaks` | 1.10.2 | Auto walk, a clock, numbers on the status page, a warmer torch |
 | `SleepPreview` | 1.2.1 | Shows what a sleep will do before you lie down |
 | `FasterActions` | 1.1.1 | Shortens the waiting in the game's actions |
@@ -33,4 +33,4 @@ You may change the mods and share your version, with credit to Sondredd. Don't s
 
 ## Not by Hinterland
 
-The Long Dark is made by Hinterland Studio. These mods are not made, supported or endorsed by Hinterland, so please don't ask them for help with a modded game. No pictures or sounds from the game are in this repository. The region maps are drawings made from the game's level data.
+The Long Dark is made by Hinterland Studio. These mods are not made, supported or endorsed by Hinterland, so please don't ask them for help with a modded game. The mods' folders hold no pictures or sounds taken from the game's files. The region maps are drawings made from the game's level data. `pictures` holds screenshots for the mod pages, some of them cropped or set behind a title; what they show of the game belongs to Hinterland.

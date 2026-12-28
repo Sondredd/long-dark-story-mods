@@ -14,4 +14,4 @@ You may not sell the mods or anything made from them, or put them behind a paywa
 
 The mods come as they are, without any warranty. You use them at your own risk.
 
-The Long Dark, its names, places and level data belong to Hinterland Studio. These terms cover only what was made for the mods.
+The Long Dark, its names, places and level data belong to Hinterland Studio. These terms cover only what was made for the mods. The screenshots in `pictures` show the game and aren't covered.

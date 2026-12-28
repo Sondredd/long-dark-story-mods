@@ -17,7 +17,9 @@ namespace MapMarkers;
 internal sealed class Road
 {
     private const int MostDots = 260;
-    private const float Longest = 3f; // seconds of work before it settles for the closest spot
+    // Seconds of work before it settles for the closest spot. How much of each frame that takes is up to RoadShare, so more
+    // seconds mean a longer wait and not a slower map. Another mod that's on its way somewhere can wait longer than you.
+    private const float Longest = 4f, LongestForMods = 8f;
     private const float Share = 0.15f; // of a frame, for looking; RoadShare takes more where the frames have room
     private readonly RoadShare share = new();
     private RoadSearch? shared; // the search the share was started for
@@ -25,7 +27,9 @@ internal sealed class Road
     private const float Moved = 6f;    // metres; less, and a road from before still holds
 
     private readonly MelonLogger.Instance log;
-    private readonly List<Bounds> thinIce = new();
+    private readonly RoadIce thinIce = new();
+    private bool patient; // another mod put the marker there
+    private bool closest; // and it wants a road to the closest spot when there's none to the marker
     private readonly Stopwatch watch = new();
     private string region = "";
     private Vector2 goal;           // x and z in the world
@@ -69,13 +73,15 @@ internal sealed class Road
 
     // ---- the search ----
 
-    public void To(string where, float x, float z, float reach)
+    public void To(string where, float x, float z, float reach, bool forMod = false, bool orClosest = false)
     {
         if (!Switches.Roads.Value)
             return; // switched off in the settings
         region = where;
         goal = new Vector2(x, z);
         near = reach;
+        patient = forMod;
+        closest = orClosest;
         found.Clear();
         Start();
     }
@@ -111,13 +117,16 @@ internal sealed class Road
         for (int i = 0; fragile != null && i < fragile.Count; i++)
         {
             Collider? area = fragile[i] != null && fragile[i].isActiveAndEnabled ? fragile[i].GetComponent<Collider>() : null;
-            if (area != null)
-                thinIce.Add(area.bounds);
+            if (area == null)
+                continue;
+            Bounds b = area.bounds; // read once: each question to the game's own box costs as much as the rest of a spot
+            Vector3 least = b.min, most = b.max;
+            thinIce.Add(least.x, most.x, least.y, most.y, least.z, most.z);
         }
         from = you.transform.position;
         scene = GameManager.m_ActiveScene;
         ground = new RoadGround(feet.x, feet.z, step, steep, Look, Blocked);
-        search = new RoadSearch(new Step3(feet.x, feet.y, feet.z), goal.x, goal.y, near, ground.Walk, Slow, Grounds);
+        search = new RoadSearch(new Step3(feet.x, feet.y, feet.z), goal.x, goal.y, near, ground.Walk, Slow, Grounds) { Anyhow = closest };
         log.Msg($"Road: from {feet.x:0}, {feet.y:0}, {feet.z:0} to {goal.x:0}, {goal.y:0}; you're {radius:0.00} wide, {height:0.00} high, step {step:0.00}, slope {steep + 3f:0}; {thinIce.Count} thin ice.");
     }
 
@@ -206,17 +215,9 @@ internal sealed class Road
         return true;
     }
 
-    private bool OnIce(Step3 at)
-    {
-        foreach (Bounds b in thinIce)
-        {
-            if (at.X >= b.min.x && at.X <= b.max.x && at.Z >= b.min.z && at.Z <= b.max.z && at.Y >= b.min.y - 1f && at.Y <= b.max.y + 1f)
-                return true;
-        }
-        return false;
-    }
+    private bool OnIce(Step3 at) => thinIce.On(at.X, at.Y, at.Z);
 
-    private float Slow(Step3 at) => thinIce.Count > 0 && OnIce(at) ? 8f : 1f;
+    private float Slow(Step3 at) => OnIce(at) ? 8f : 1f;
 
     /// <summary>Every height at a place that has ground, the highest first: a bridge, then the river under it.</summary>
     private IReadOnlyList<float> Grounds(float x, float z)
@@ -255,7 +256,7 @@ internal sealed class Road
         search.Work(() => watch.ElapsedTicks >= until);
         spent += (float)watch.Elapsed.TotalSeconds;
         pace.Worked((float)watch.Elapsed.TotalMilliseconds);
-        if (!search.Finished && spent >= Longest)
+        if (!search.Finished && spent >= (patient ? LongestForMods : Longest))
             search.GiveUp(); // what's left is quick: making the road straight
         if (!search.Finished)
             return;
