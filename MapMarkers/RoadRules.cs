@@ -29,7 +29,8 @@ internal sealed class RoadSearch
     private const int Alone = 400;             // spots you look at before the goal's end joins in; enough for most roads
     private const int Tries = 6;               // how often the two halves may turn out not to fit
     private const int Widest = 20;             // big steps from the goal to look for better ground
-    private const int Most = 250000;           // twice what the longest roads take
+    private const int Most = 400000;
+    private const int Patience = 4;            // one turn in this many goes to the spots between the wide steps
     private const int Afterwards = 80000;      // once the goal is known to be closed in: only ground close to it is left to find
 
     /// <summary>
@@ -70,7 +71,12 @@ internal sealed class RoadSearch
     {
         private readonly Store all;
         private readonly Dictionary<long, int>[] parts = new Dictionary<long, int>[64]; // see RoadGround
-        public PriorityQueue<int, float> Open = new();
+        // Two lists. A wide step that doesn't fit is tried in small ones, and those are sixteen to a wide one: taken as
+        // they come, they fill a whole valley before the way out of it is seen. So the wide ones go first, and the small
+        // ones get one turn in a few, or all of them when no wide one is left.
+        private PriorityQueue<int, float> wide = new(), tight = new();
+        private int turn;
+        public int Waiting => wide.Count + tight.Count;
         public float AimX, AimZ;
         public int Looked;
 
@@ -106,19 +112,43 @@ internal sealed class RoadSearch
             return part[key] = all.Add(new Node { Column = column, Line = line, At = at, Cost = cost, From = from, Small = small, Other = other });
         }
 
+        public void Put(int number, float priority)
+        {
+            ref Node node = ref all[number];
+            (node.Big ? wide : tight).Enqueue(number, priority);
+        }
+
+        public bool Take(out int number)
+        {
+            bool small = tight.Count > 0 && (wide.Count == 0 || ++turn % Patience == 0);
+            return (small ? tight : wide).TryDequeue(out number, out _);
+        }
+
+        public void Clear()
+        {
+            wide.Clear();
+            tight.Clear();
+        }
+
         public void Aim(float x, float z)
         {
             (AimX, AimZ) = (x, z);
-            if (Open.Count > 3000)
+            if (Waiting > 3000)
                 return; // sorting them anew takes too long for one frame, and the order still does: it's a move of a few metres
+            wide = Again(wide);
+            tight = Again(tight);
+        }
+
+        private PriorityQueue<int, float> Again(PriorityQueue<int, float> old)
+        {
             PriorityQueue<int, float> again = new();
-            foreach ((int number, float _) in Open.UnorderedItems)
+            foreach ((int number, float _) in old.UnorderedItems)
             {
                 ref Node node = ref all[number];
                 if (!node.Done)
                     again.Enqueue(number, node.Cost + Left(node.At) * Greed);
             }
-            Open = again;
+            return again;
         }
     }
 
@@ -136,7 +166,8 @@ internal sealed class RoadSearch
     private readonly Queue<(int column, int line, Step3 at)> floors = new();
     private int target, best;
     private int turn, misfits, most = Most;
-    private bool joined, unstuck;
+    private bool joined;
+    private int unstuck;
     private int here, ahead; // walking the goal's half: where you are, and the next spot
     private int trying;
     private List<Step3>? raw;
@@ -171,7 +202,7 @@ internal sealed class RoadSearch
         (you.AimX, you.AimZ) = (goalX, goalZ);
         (goal.AimX, goal.AimZ) = (start.X, start.Z);
         best = you.Add(0, 0, start, 0f);
-        you.Open.Enqueue(best, 0f);
+        you.Put(best, 0f);
 
         int middleX = (int)MathF.Round((goalX - start.X) / Cell), middleZ = (int)MathF.Round((goalZ - start.Z) / Cell);
         List<(int, int, float)> around = new();
@@ -234,9 +265,9 @@ internal sealed class RoadSearch
         }
         if (goal.At(next.column, next.line, next.at.Y) != 0)
             return; // part of a place that's closed in
-        goal.Open.Clear();
+        goal.Clear();
         target = goal.Add(next.column, next.line, next.at, 0f);
-        goal.Open.Enqueue(target, 0f);
+        goal.Put(target, 0f);
         joined = false;
         you.Aim(next.at.X, next.at.Z);
         int there = you.Been(next.column, next.line, next.at.Y);
@@ -248,7 +279,7 @@ internal sealed class RoadSearch
     {
         // yours first, then both; the end with less left to look at gets more, so a closed-in goal is noticed early
         turn++;
-        bool fewer = goal.Open.Count < you.Open.Count;
+        bool fewer = goal.Waiting < you.Waiting;
         if (!joined && you.Looked >= Alone && (fewer ? turn % 4 != 0 : turn % 2 == 0))
         {
             int seen = Next(goal);
@@ -270,7 +301,7 @@ internal sealed class RoadSearch
         int number = Next(you);
         if (number == 0)
         {
-            if (!unstuck && you.Looked < 60)
+            if (unstuck < 2 && you.Looked < 60)
                 Unstick();
             else
                 Settle("no way on from where you are");
@@ -331,7 +362,7 @@ internal sealed class RoadSearch
             float x = at.X - from.At.X, z = at.Z - from.At.Z, length = MathF.Max(0.1f, MathF.Sqrt(x * x + z * z));
             float cost = from.Cost + length * (1f + MathF.Abs(y - from.At.Y) / length * 0.8f) * MathF.Max(1f, slow(at));
             same = you.Add(to.Column, to.Line, at, cost, here, to.Big ? 0 : Along);
-            you.Open.Enqueue(same, cost + you.Left(at) * Greed);
+            you.Put(same, cost + you.Left(at) * Greed);
         }
         here = same;
         ahead = to.From;
@@ -341,7 +372,7 @@ internal sealed class RoadSearch
 
     private int Next(Side side)
     {
-        while (side.Open.TryDequeue(out int number, out _))
+        while (side.Take(out int number))
         {
             ref Node node = ref all[number];
             if (node.Done)
@@ -353,23 +384,28 @@ internal sealed class RoadSearch
         return 0;
     }
 
-    /// <summary>You stand somewhere tight, against a wall or on a step: starts from the ground right around you instead.</summary>
+    /// <summary>
+    /// You stand somewhere tight, against a wall or on a step: starts from the ground right around you instead. If there's
+    /// none, you stand on a slope too steep to walk, and the search starts where you'd slide or scramble down to: the
+    /// walkable ground within a few metres that isn't above you.
+    /// </summary>
     private void Unstick()
     {
-        unstuck = true;
-        for (int x = -Coarse; x <= Coarse; x++)
+        bool far = unstuck++ > 0;
+        int reach = far ? 4 * Coarse : Coarse, apart = far ? 2 : 1;
+        for (int x = -reach; x <= reach; x += apart)
         {
-            for (int z = -Coarse; z <= Coarse; z++)
+            for (int z = -reach; z <= reach; z += apart)
             {
                 float atX = start.X + x * Small, atZ = start.Z + z * Small, off = MathF.Sqrt(x * x + z * z) * Small;
-                if (off > Cell || off < 0.1f)
+                if (off > reach * Small || off < 0.1f)
                     continue;
                 foreach (float y in grounds(atX, atZ))
                 {
-                    if (MathF.Abs(y - start.Y) > 1f || !walk(new Step3(atX, y, atZ), atX, atZ, out float settled) || you.At(x, z, settled) != 0)
+                    if (y - start.Y > 1f || start.Y - y > (far ? 1f + off * 1.2f : 1f) || !walk(new Step3(atX, y, atZ), atX, atZ, out float settled) || you.At(x, z, settled) != 0)
                         continue;
                     Step3 at = new(atX, settled, atZ);
-                    you.Open.Enqueue(you.Add(x, z, at, off * 2f, 0, Along), off * 2f + you.Left(at) * Greed);
+                    you.Put(you.Add(x, z, at, off * 2f, 0, Along), off * 2f + you.Left(at) * Greed);
                 }
             }
         }
@@ -413,7 +449,7 @@ internal sealed class RoadSearch
         same.Cost = cost;
         same.From = number;
         same.Small = small;
-        side.Open.Enqueue(there, cost + side.Left(at) * Greed);
+        side.Put(there, cost + side.Left(at) * Greed);
         return true;
     }
 

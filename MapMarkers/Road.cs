@@ -19,7 +19,7 @@ internal sealed class Road
     private const int MostDots = 260;
     // Seconds of work before it settles for the closest spot. How much of each frame that takes is up to RoadShare, so more
     // seconds mean a longer wait and not a slower map. Another mod that's on its way somewhere can wait longer than you.
-    private const float Longest = 4f, LongestForMods = 8f;
+    private const float Longest = 5f, LongestForMods = 8f;
     private const float Share = 0.15f; // of a frame, for looking; RoadShare takes more where the frames have room
     private readonly RoadShare share = new();
     private RoadSearch? shared; // the search the share was started for
