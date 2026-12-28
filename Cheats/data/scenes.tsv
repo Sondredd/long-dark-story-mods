@@ -10,6 +10,7 @@ HighwayMineTransitionZone	SCENENAME_HighwayMineTransitionZone	0
 LakeRegion	SCENENAME_MysteryLake	1
 MarshRegion	SCENENAME_Marsh	1
 MineTransitionZone	SCENENAME_Mine	0
+MountainTownCaveB	SCENENAME_Cave	0
 MountainTownRegion	SCENENAME_MountainTownRegion	1
 RavineTransitionZone	SCENENAME_Ravine	1
 RuralRegion	SCENENAME_RuralRegion	1

@@ -14,12 +14,16 @@ DamTransitionZone	DamRiverTransitionZoneB	DamRiverEnterPoint3				-8.5	4.75	-10.7
 HighwayMineTransitionZone	RuralRegion	MineExitPoint	1.64	-18.04	-14.09				2646.96	199.58	2764.59	-0.731	-0.682	closed	starts switched off: TransitionZone
 LakeRegion	Dam	DamInteriorEnterPoint				1676.85	43.0	1386.49	1.17	0.19	2.88	-0.006	-1.0	open	story object DamDoor_ExteriorML
 LakeRegion	MarshRegion	LakeRegionExitPoint	764.82	45.17	-148.06	766.18	45.17	-152.11	1759.23	-131.06	1102.91	-0.995	0.099	open	
+LakeRegion	MountainTownCaveB	MountainTownCaveBEnterPoint2	139.22	42.41	-93.51	139.34	42.36	-95.95	90.33	27.22	123.36	-0.28	-0.96	open	
 LakeRegion	RavineTransitionZone	LakeRegionExitPoint	1789.96	45.17	1291.63	1798.12	45.17	1296.49	-1162.97	134.67	-115.7	0.995	-0.095	open	
 MarshRegion	LakeRegion	MarshExitPoint	1765.6	-130.14	1102.9	1773.27	-130.14	1102.37	765.33	37.9	-141.64	0.485	0.875	open	
-MarshRegion	MountainTownRegion	MarshMTExitPoint	271.78	0.56	1571.65	277.46	0.56	1576.65	421.08	6.86	333.28	0.738	0.675	open	
+MarshRegion	MountainTownRegion	MarshMTExitPoint	271.78	0.56	1571.65	277.46	0.56	1576.65	421.08	6.86	333.28	0.738	0.675	closed	no way on foot: the Story has rocks between the marsh and this ledge
 MarshRegion	TracksRegion	MarshExitPoint	-80.98	-126.54	843.8	-88.67	-126.54	843.8	667.61	234.12	1657.44	0.018	-1.0	open	
 MineTransitionZone	RuralRegion	MineExitPoint	-92.22	-3.28	-63.44	-91.85	-3.28	-64.23	2646.96	199.58	2764.59	-0.731	-0.682	open	
-MountainTownRegion	MarshRegion	MiltonRegionExitPoint	410.91	14.43	327.36	396.16	14.43	308.74	264.68	-7.01	1571.82	-0.331	-0.944	open	
+MountainTownCaveB	LakeRegion	MountainTownCaveBExitPoint	92.29	28.89	125.71	92.84	28.89	126.55	130.11	35.73	-87.8	-0.261	0.965	open	
+MountainTownCaveB	MountainTownRegion	MountainTownCaveBExitPoint3	-113.01	21.43	76.68	-114.01	21.43	76.72	1769.66	350.35	997.21	-0.989	0.149	open	
+MountainTownRegion	MarshRegion	MiltonRegionExitPoint	410.91	14.43	327.36	396.16	14.43	308.74	264.68	-7.01	1571.82	-0.331	-0.944	closed	no way on foot: the Story has rocks between the marsh and this ledge
+MountainTownRegion	MountainTownCaveB	MountainTownCaveBEnterPoint3	1779.07	356.97	995.43	1785.04	356.86	994.43	-109.94	19.81	76.25	1.0	0.024	open	
 RavineTransitionZone	LakeRegion	RavineExitPoint	-1178.84	142.04	-113.77	-1188.23	142.04	-112.33	1775.82	37.82	1284.18	-0.869	-0.494	open	
 RuralRegion	CrashMountainRegion	CrashMountainEnterPoint	167.1	276.6	2506.71	161.38	276.6	2511.06	192.05	224.51	278.11	0.248	-0.969	open	
 RuralRegion	DamCaveTransitionZone	DamCaveEnterPoint1	2679.81	153.31	694.16	2684.09	153.31	693.03	-73.9	18.7	139.4	0.997	-0.078	open	

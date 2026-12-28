@@ -13,7 +13,7 @@ Ten free mods by **Sondredd** for the Story mode (Wintermute) of The Long Dark. 
 | `FasterActions` | 1.1.1 | Shortens the waiting in the game's actions |
 | `SaveSnapshots` | 1.1.1 | Copies your saves each time the game starts |
 | `ModsPage` | 1.1.2 | A Mods page in the game's Options with the settings of every mod |
-| `Cheats` | 1.7.3 | A menu of cheats. Everything is off at every start |
+| `Cheats` | 1.7.4 | A menu of cheats. Everything is off at every start |
 
 They are made for Story mode. Nobody has run them in Survival. The newest versions are still being tried in the game, so expect rough edges and keep a copy of your saves.
 
