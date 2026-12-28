@@ -316,7 +316,8 @@ internal static class Travel
         radius = Mathf.Max(0.27f, body.radius * 0.9f);
         height = Mathf.Max(1.2f, body.height);
         step = Mathf.Clamp(body.stepOffset, 0.2f, 0.6f);
-        float steep = Mathf.Clamp(body.slopeLimit, 20f, 50f) + 1f; // the game's own limit, as in Map Markers
+        float steep = Mathf.Clamp(body.slopeLimit, 20f, 50f); // the game's own limit, as in Map Markers
+        float kerb = Mathf.Clamp(body.stepOffset, 0.05f, step); // the game's real step; "step" is what the body check leaves free
         solid = 0;
         int own = you.layer;
         for (int i = 0; i < 32; i++)
@@ -337,10 +338,29 @@ internal static class Travel
         Vector3 feet = you.transform.position;
         if (Physics.Raycast(feet + Vector3.up, Vector3.down, out RaycastHit under, 4f, solid, QueryTriggerInteraction.Ignore))
             feet = under.point;
-        RoadGround ground = new(feet.x, feet.z, step, steep, Look, Blocked);
+        RoadGround ground = new(feet.x, feet.z, step, steep, Look, Blocked, radius) { Narrow = Thin, RiskFrom = SprainFrom(steep), Kerb = kerb };
         (floor, fromX, fromZ) = (ground, feet.x, feet.z);
-        search = new RoadSearch(new Step3(feet.x, feet.y, feet.z), x, z, 4f, ground.Walk, at => ground.Steep(at) ? 5f : 1f, Grounds) { Back = ground.WalkBack };
+        search = new RoadSearch(new Step3(feet.x, feet.y, feet.z), x, z, 4f, ground.Walk, at => Slow(ground.Risk(at)), Grounds) { Back = ground.WalkBack, Slides = ground.Steep, Risk = ground.Risk };
         (aimX, aimZ, spent, scene) = (x, z, 0f, GameManager.m_ActiveScene);
+    }
+
+    /// <summary>How much longer a metre counts: most on ground too steep to climb, a little where you risk your ankles.</summary>
+    private static float Slow(float risky) => risky >= 1f ? 5f : 1f + 1.2f * risky;
+
+    /// <summary>Degrees from which the game risks your ankles.</summary>
+    private static float SprainFrom(float steep)
+    {
+        try
+        {
+            Sprains? sprains = GameManager.GetSprainsComponent();
+            if (sprains != null && sprains.m_MinSlopeDegreesForSprain > 5f)
+                return Mathf.Clamp(sprains.m_MinSlopeDegreesForSprain, 25f, steep - 6f);
+        }
+        catch (Exception)
+        {
+            // the game's own number isn't there: the usual one will do
+        }
+        return Mathf.Min(33f, steep - 6f);
     }
 
     private static bool Look(float x, float top, float z, float deep, out float y, out float flat)
@@ -357,6 +377,13 @@ internal static class Travel
             return true;
         float low = y + step + radius, high = Mathf.Max(low + 0.05f, y + height - radius);
         return Physics.CheckCapsule(new Vector3(x, low, z), new Vector3(x, high, z), radius, solid, QueryTriggerInteraction.Ignore);
+    }
+
+    /// <summary>The same with a thinner body: a low rail on a slope that the whole one would pass above.</summary>
+    private static bool Thin(float x, float y, float z, float thin)
+    {
+        float low = y + step + thin, high = Mathf.Max(low + 0.05f, y + height - thin);
+        return Physics.CheckCapsule(new Vector3(x, low, z), new Vector3(x, high, z), thin, solid, QueryTriggerInteraction.Ignore);
     }
 
     /// <summary>Every height at a place that has ground, the highest first.</summary>

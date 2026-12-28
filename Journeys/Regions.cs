@@ -190,62 +190,128 @@ internal static class Regions
         return count;
     }
 
-    /// <summary>A place where a journey has to stop, because you go on by hand and foot from there.</summary>
+    /// <summary>A place where a journey has to stop, because you go on by hand and foot from there: one end of a rope.</summary>
     /// <param name="Reach">how many metres away from it still counts as being there</param>
     /// <param name="Mind">what to look out for on the last metres, if the journey can't take you all the way</param>
     /// <param name="Path">a way to it that the road search doesn't find though it can be walked: x, y, z of each turn</param>
-    public readonly record struct Stop(float X, float Z, float Reach, string What, string Say, string Mind = "", float[]? Path = null);
+    /// <param name="TopX">where the rope is tied, at its top; by this the rope is found in the game</param>
+    /// <param name="AtTop">this is the top end: a rope that doesn't hang can be hung from here, not from below</param>
+    /// <param name="Fixed">the rope belongs to the place and always hangs</param>
+    public readonly record struct Stop(float X, float Z, float Reach, string What, string Say, string Mind = "", float[]? Path = null,
+        float TopX = 0f, float TopZ = 0f, bool AtTop = false, bool Fixed = false);
 
-    /// <summary>A part of a region that a rope leads up to. Nobody can walk there from the rest of the region.</summary>
-    /// <param name="Low">below this height you're at the foot of it</param>
-    private readonly record struct Shelf(string Scene, float MinX, float MinZ, float MaxX, float MaxZ, float Low, Stop Top, Stop Foot)
+    /// <summary>A part of a region that only ropes lead to or from. Of a marker only x and z are known; you have a height too.</summary>
+    private readonly record struct Area(float MinX, float MinZ, float MaxX, float MaxZ, float MinY, float MaxY)
     {
         public bool Holds(float x, float z) => x >= MinX && x <= MaxX && z >= MinZ && z <= MaxZ;
+        public bool Holds(float x, float y, float z) => Holds(x, z) && y >= MinY && y <= MaxY;
     }
-
-    private static readonly Shelf[] Shelves =
-    {
-        // Milton's end of the cave to Mystery Lake. The rope always hangs there. In the test the road along the top
-        // ended at 1327, 306, 820, 75 m before it. Straight on from there the ground drops 4 to 6 m at once, and there
-        // are holes of about 20 m at 1318, 829 and 1325, 831. The way that was walked in the test goes a little to the
-        // west first and then along the ridge; its turns are below, from where the road ended to 9 m before the rope.
-        new("MountainTownRegion", 1240f, 780f, 1830f, 1080f, 285f,
-            new Stop(1265.7f, 863.5f, 95f, "the rope", "Climb down the rope, then set out again",
-                "Keep to the ridge: straight towards it the ground drops away",
-                new[] { 1327f, 306f, 820f, 1317f, 302f, 819f, 1312f, 305f, 825f, 1303f, 307f, 832f, 1292f, 307f, 842f, 1280f, 307f, 852f, 1272.2f, 307f, 858.3f }),
-            new Stop(1263f, 873f, 15f, "the rope", "Climb up the rope, then set out again")),
-    };
 
     /// <summary>
-    /// The rope between you and the goal, if there is one. Of a marker only the place on the map is known (sure is false);
-    /// then one that seems to lie up there is tried directly.
+    /// Parts of a region in a row, each joined to the next by one rope and by nothing else. The rest of the region comes
+    /// after the last part. Ropes[i] joins part i and what comes after it: Near is its end in part i, Far the other end.
     /// </summary>
+    private sealed record Chain(string Scene, Area[] Parts, (Stop Near, Stop Far)[] Ropes);
+
+    private static readonly Chain[] Chains =
+    {
+        // Milton, from the cave to Mystery Lake to the town. Seen in the tests in the game on 2026-12-28.
+        // Part 0, the ledge at the cave. Its rope always hangs. The road along the top ended at 1327, 306, 820, 75 m
+        // before the rope. Straight on from there the ground drops 4 to 6 m at once, and there are holes of about 20 m
+        // at 1318, 829 and 1325, 831. The way that was walked in the test goes a little to the west first and then along
+        // the ridge; its turns are below, from where the road ended to 9 m before the rope.
+        // Part 1, the basin below it. It's closed on foot: the only way on to the town is a second rope, up, 350 m to
+        // the west. That one hangs only if somebody hung it from the top, which is on the town's side.
+        new("MountainTownRegion",
+            new Area[] { new(1240f, 780f, 1830f, 1080f, 285f, 9999f), new(880f, 850f, 1310f, 1130f, -9999f, 290f) },
+            new[]
+            {
+                (new Stop(1265.7f, 863.5f, 95f, "the rope", "Climb down the rope, then set out again",
+                    "Keep to the ridge: straight towards it the ground drops away",
+                    new[] { 1327f, 306f, 820f, 1317f, 302f, 819f, 1312f, 305f, 825f, 1303f, 307f, 832f, 1292f, 307f, 842f, 1280f, 307f, 852f, 1272.2f, 307f, 858.3f }, 1265.7f, 863.5f, true, true),
+                 new Stop(1263f, 873f, 15f, "the rope", "Climb up the rope, then set out again", TopX: 1265.7f, TopZ: 863.5f, Fixed: true)),
+                (new Stop(945f, 1119f, 15f, "the rope", "Climb up the rope, then set out again", TopX: 949f, TopZ: 1134f),
+                 new Stop(949f, 1134f, 25f, "the rope", "Climb down the rope, then set out again", TopX: 949f, TopZ: 1134f, AtTop: true)),
+            }),
+    };
+
+    private static int Part(Chain chain, float x, float y, float z)
+    {
+        for (int i = 0; i < chain.Parts.Length; i++)
+        {
+            if (chain.Parts[i].Holds(x, y, z))
+                return i;
+        }
+        return chain.Parts.Length;
+    }
+
+    private static readonly List<Stop> None = new();
+
+    /// <summary>
+    /// The ropes between you and the goal, in the order you come to them, each as the end you come to. Of a marker only the
+    /// place on the map is known (sure is false). Where one part hangs over another, a marker there can be on either: if
+    /// you're on one of the two it's tried directly, and from elsewhere the journey goes as far as the nearer one.
+    /// </summary>
+    public static List<Stop> Ropes(string scene, float x, float y, float z, float goalX, float goalZ, bool sure)
+    {
+        foreach (Chain chain in Chains)
+        {
+            if (!string.Equals(chain.Scene, scene, StringComparison.OrdinalIgnoreCase))
+                continue;
+            int from = Part(chain, x, y, z), to = chain.Parts.Length;
+            bool several = false;
+            for (int i = 0; i < chain.Parts.Length; i++)
+            {
+                if (!chain.Parts[i].Holds(goalX, goalZ))
+                    continue;
+                if (to == chain.Parts.Length)
+                    to = i;
+                else if (!sure)
+                {
+                    several = true;
+                    if (i == from || to == from)
+                        return None;
+                    if (Math.Abs(i - from) < Math.Abs(to - from))
+                        to = i;
+                }
+            }
+            if (from == to || several && to == from)
+                return None;
+            List<Stop> ropes = new();
+            for (int i = from; i < to; i++)
+                ropes.Add(chain.Ropes[i].Near);
+            for (int i = from - 1; i >= to; i--)
+                ropes.Add(chain.Ropes[i].Far);
+            return ropes;
+        }
+        return None;
+    }
+
+    /// <summary>The first rope between you and the goal, if there is one.</summary>
     public static Stop? Rope(string scene, float x, float y, float z, float goalX, float goalZ, bool sure)
     {
-        foreach (Shelf shelf in Shelves)
-        {
-            if (!string.Equals(shelf.Scene, scene, StringComparison.OrdinalIgnoreCase))
-                continue;
-            bool up = shelf.Holds(x, z) && y > shelf.Low, there = shelf.Holds(goalX, goalZ);
-            if (up != there && (sure || !there))
-                return up ? shelf.Top : shelf.Foot;
-        }
-        return null;
+        List<Stop> ropes = Ropes(scene, x, y, z, goalX, goalZ, sure);
+        return ropes.Count > 0 ? ropes[0] : null;
     }
 
-    /// <summary>The stop at the top of the rope, if you're up where it leads.</summary>
+    /// <summary>The rope's end on the part you're on that has a known way to it, which is also the way back from it.</summary>
     public static Stop? Ledge(string scene, float x, float y, float z)
     {
-        foreach (Shelf shelf in Shelves)
+        foreach (Chain chain in Chains)
         {
-            if (string.Equals(shelf.Scene, scene, StringComparison.OrdinalIgnoreCase) && shelf.Holds(x, z) && y > shelf.Low)
-                return shelf.Top;
+            if (!string.Equals(chain.Scene, scene, StringComparison.OrdinalIgnoreCase))
+                continue;
+            int part = Part(chain, x, y, z);
+            if (part < chain.Ropes.Length && chain.Ropes[part].Near.Path != null)
+                return chain.Ropes[part].Near;
+            if (part > 0 && chain.Ropes[part - 1].Far.Path != null)
+                return chain.Ropes[part - 1].Far;
         }
         return null;
     }
 
-    /// <summary>Metres to a stop, as the first guess goes.</summary>
-    public static float Metres(Stop stop, float x, float z) => Flat(x, z, stop.X, stop.Z) * Winding;
+    /// <summary>Metres to a stop, as the first guess goes. These stretches are short and were 3 to 15% longer than the straight line in the tests.</summary>
+    public static float Metres(Stop stop, float x, float z) => Flat(x, z, stop.X, stop.Z) * (stop.Path != null ? 1.12f : 1.04f); // as the trips in the game came out
 
     public static bool IsCave(string scene) => Scenes.TryGetValue(scene, out var known) && known.Name == "SCENENAME_Cave";
 }

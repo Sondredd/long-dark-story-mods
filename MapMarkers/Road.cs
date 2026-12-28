@@ -19,7 +19,7 @@ internal sealed class Road
     private const int MostDots = 260;
     // Seconds of work before it settles for the closest spot. How much of each frame that takes is up to RoadShare, so more
     // seconds mean a longer wait and not a slower map. Another mod that's on its way somewhere can wait longer than you.
-    private const float Longest = 5f, LongestForMods = 8f;
+    private const float Longest = 7f, LongestForMods = 10f; // seconds of work; long roads round a hillside need more than five
     private const float Share = 0.15f; // of a frame, for looking; RoadShare takes more where the frames have room
     private readonly RoadShare share = new();
     private RoadSearch? shared; // the search the share was started for
@@ -42,10 +42,10 @@ internal sealed class Road
     private float shownToGo;
     private RoadGround? ground;
     private readonly Pace pace = new();
-    private bool none, ice;
+    private bool none, ice, stopped;
     private string problem = "";
     private float radius, height, step, spent, slope;
-    private int solid;
+    private int solid, mine;
 
     // on the map
     private GameObject? root, holder;
@@ -77,6 +77,8 @@ internal sealed class Road
     {
         if (!Switches.Roads.Value)
             return; // switched off in the settings
+        hurry = 0f;
+        stopped = false;
         region = where;
         goal = new Vector2(x, z);
         near = reach;
@@ -86,8 +88,38 @@ internal sealed class Road
         Start();
     }
 
+    /// <summary>Another mod waits for this road and shows nothing else meanwhile: the look may take this much of each frame until it ends.</summary>
+    public void Hurry(float milliseconds)
+    {
+        hurry = Mathf.Clamp(milliseconds, 0f, 40f);
+        hurryUntil = Time.realtimeSinceStartup + HurryLasts;
+    }
+
+    private const float HurryLasts = 12f; // seconds
+
+    /// <summary>
+    /// Another mod knows that no road leads there on foot (a rope is in between, say): ends the look that runs now. The
+    /// marker stays, without a road and without the "no way" note, and no new look begins until the marker is set again.
+    /// </summary>
+    public void Stop()
+    {
+        if (search == null)
+            return;
+        log.Msg($"Road: stopped by another mod after {search.Looked} spots.");
+        search = null;
+        ground = null;
+        hurry = given = 0f;
+        found.Clear();
+        none = false;
+        shortBy = 0f;
+        stopped = true;
+        dirty = true;
+    }
+
     public void Remove()
     {
+        hurry = 0f;
+        stopped = false;
         region = "";
         search = null;
         found.Clear();
@@ -125,9 +157,21 @@ internal sealed class Road
         }
         from = you.transform.position;
         scene = GameManager.m_ActiveScene;
-        ground = new RoadGround(feet.x, feet.z, step, steep, Look, Blocked);
-        search = new RoadSearch(new Step3(feet.x, feet.y, feet.z), goal.x, goal.y, near, ground.Walk, Slow, Grounds) { Anyhow = closest, Back = ground.WalkBack };
-        log.Msg($"Road: from {feet.x:0}, {feet.y:0}, {feet.z:0} to {goal.x:0}, {goal.y:0}; you're {radius:0.00} wide, {height:0.00} high, step {step:0.00}, slope {steep:0}, the ground under you {slope:0}; {thinIce.Count} thin ice.");
+        risk = Mathf.Min(33f, steep - 6f);
+        try
+        {
+            Sprains? sprains = GameManager.GetSprainsComponent();
+            if (sprains != null && sprains.m_MinSlopeDegreesForSprain > 5f)
+                risk = Mathf.Clamp(sprains.m_MinSlopeDegreesForSprain, 25f, steep - 6f);
+        }
+        catch (Exception)
+        {
+            // the game's own number isn't there: the usual one will do
+        }
+        ground = new RoadGround(feet.x, feet.z, step, steep, Look, Blocked, radius) { Narrow = Thin, RiskFrom = risk, Kerb = kerb };
+        Around(feet);
+        search = new RoadSearch(new Step3(feet.x, feet.y, feet.z), goal.x, goal.y, near, ground.Walk, Slow, Grounds) { Anyhow = closest, Back = ground.WalkBack, Slides = ground.Steep, Risk = ground.Risk };
+        log.Msg($"Road: from {feet.x:0}, {feet.y:0}, {feet.z:0} to {goal.x:0}, {goal.y:0}; you're {radius:0.00} wide, {height:0.00} high, step {step:0.00} (up {kerb:0.00}), slope {steep:0}, the ground under you {slope:0}, sprain risk from {risk:0}; {thinIce.Count} thin ice.");
     }
 
     /// <summary>Where you stand and what you can walk over. False, with the reason in "problem", when there's no road to look for here.</summary>
@@ -148,9 +192,12 @@ internal sealed class Road
         radius = Mathf.Max(0.27f, body!.radius * 0.9f); // you slide along what you only just touch
         height = Mathf.Max(1.2f, body.height);
         step = Mathf.Clamp(body.stepOffset, 0.2f, 0.6f);
-        steep = Mathf.Clamp(body.slopeLimit, 20f, 50f) + 1f; // the game's own limit: its steep paths are made to be only just walkable
+        // The game's own limit and not a degree more: Mountain Town has road barriers whose collision shape is a roof of
+        // 45.9 degrees, there to keep you out, and with one degree to spare the road went over them.
+        steep = Mathf.Clamp(body.slopeLimit, 20f, 50f);
+        kerb = Mathf.Clamp(body.stepOffset, 0.05f, step); // the game's real step is a few centimetres; "step" is what the body check leaves free
         solid = 0;
-        int own = you!.layer;
+        int own = mine = you!.layer;
         for (int i = 0; i < 32; i++)
         {
             if (i != own && i != vp_Layer.Player && i != vp_Layer.NPC && i != vp_Layer.Gear && !Physics.GetIgnoreLayerCollision(own, i))
@@ -199,7 +246,7 @@ internal sealed class Road
         List<Step3> rest = new() { here };
         if (closest > 0.4f)
         {
-            RoadGround check = new(feet.x, feet.z, step, steep, Look, Blocked);
+            RoadGround check = new(feet.x, feet.z, step, steep, Look, Blocked, radius) { Narrow = Thin, Kerb = kerb };
             if (!check.Walk(here, on.X, on.Z, out float y) || Mathf.Abs(y - on.Y) > 1f)
                 return false;
             rest.Add(on);
@@ -221,9 +268,25 @@ internal sealed class Road
 
     private bool OnIce(Step3 at) => thinIce.On(at.X, at.Y, at.Z);
 
-    private const float Risky = 5f; // steep ground is for when there's no other way
+    // Steep ground counts double, so a road takes it only where the way round is much longer. Not more: the search looks
+    // at everything cheaper first, and at five times a short road down a steep bank cost a search of the whole valley.
+    private const float Risky = 5f;
 
-    private float Slow(Step3 at) => OnIce(at) ? 8f : ground != null && ground.Steep(at) ? Risky : 1f;
+    private float kerb = 0.05f, hurry, hurryUntil, given;
+    private float risk = 33f; // degrees: too steep to climb, and where the game begins to risk your ankles
+
+    /// <summary>How much longer a metre counts there: thin ice most, then ground too steep to climb, then ground the game calls risky.</summary>
+    private float Slow(Step3 at)
+    {
+        if (OnIce(at))
+            return 8f;
+        if (ground == null)
+            return 1f;
+        float risky = ground.Risk(at);
+        return risky >= 1f ? Risky : 1f + (Risky - 1f) * Gentle * risky;
+    }
+
+    private const float Gentle = 0.3f; // how much of the cost of too steep ground the steepest ground below it gets
 
     /// <summary>Every height at a place that has ground, the highest first: a bridge, then the river under it.</summary>
     private IReadOnlyList<float> Grounds(float x, float z)
@@ -253,11 +316,89 @@ internal sealed class Road
         return Physics.CheckCapsule(new Vector3(x, low, z), new Vector3(x, high, z), radius, solid, QueryTriggerInteraction.Ignore);
     }
 
+    private bool Thin(float x, float y, float z, float thin)
+    {
+        float low = y + step + thin, high = Mathf.Max(low + 0.05f, y + height - thin);
+        return Physics.CheckCapsule(new Vector3(x, low, z), new Vector3(x, high, z), thin, solid, QueryTriggerInteraction.Ignore);
+    }
+
+    /// <summary>For the log: what stands within two metres of you, and whether the search counts it as in the way.</summary>
+    private void Around(Vector3 feet)
+    {
+        try
+        {
+            var near = Physics.OverlapSphere(feet + Vector3.up, 3f, ~0, QueryTriggerInteraction.Collide);
+            List<string> seen = new();
+            for (int i = 0; near != null && i < near.Length && seen.Count < 20; i++)
+            {
+                Collider c = near[i];
+                if (c == null || c.gameObject == null)
+                    continue;
+                int layer = c.gameObject.layer;
+                Bounds b = c.bounds;
+                string what = $"{c.gameObject.name} (layer {layer} {LayerMask.LayerToName(layer)}, {((solid & 1 << layer) != 0 ? "counts" : "doesn't count")}{(c.isTrigger ? ", trigger" : "")}, {b.min.y - feet.y:0.0} to {b.max.y - feet.y:0.0} m)";
+                if (!seen.Contains(what))
+                    seen.Add(what);
+            }
+            log.Msg($"Road: around you (your layer {mine} {LayerMask.LayerToName(mine)}): {string.Join("; ", seen)}.");
+        }
+        catch (Exception ex)
+        {
+            log.Msg($"Road: what's around you couldn't be listed: {ex.Message}");
+        }
+    }
+
+    /// <summary>For the log: what the found way passes through at knee, hip and chest height, though the search let it by.</summary>
+    private void Crossed(IReadOnlyList<Step3>? way)
+    {
+        if (way == null || way.Count < 2)
+            return;
+        try
+        {
+            List<string> seen = new();
+            HashSet<string> names = new();
+            float down = 0f, worst = 0f;
+            Step3 where = way[0];
+            for (int i = 1; i < way.Count; i++)
+            {
+                Step3 a = way[i - 1], b = way[i];
+                float run = Mathf.Sqrt((b.X - a.X) * (b.X - a.X) + (b.Z - a.Z) * (b.Z - a.Z));
+                if (a.Y - b.Y > 0.3f && (a.Y - b.Y > run || ground!.Steep(a) || ground.Steep(b)))
+                {
+                    down += a.Y - b.Y;
+                    if (a.Y - b.Y > worst)
+                        (worst, where) = (a.Y - b.Y, a);
+                }
+                foreach (float up in Heights)
+                {
+                    if (seen.Count >= 10 || !Physics.Linecast(new Vector3(a.X, a.Y + up, a.Z), new Vector3(b.X, b.Y + up, b.Z), out RaycastHit hit, ~(1 << mine), QueryTriggerInteraction.Ignore) || hit.collider == null)
+                        continue;
+                    GameObject thing = hit.collider.gameObject;
+                    if (!names.Add($"{thing.name} {thing.layer}"))
+                        continue;
+                    Bounds box = hit.collider.bounds;
+                    seen.Add($"{thing.name} (layer {thing.layer} {LayerMask.LayerToName(thing.layer)}, {((solid & 1 << thing.layer) != 0 ? "counts" : "doesn't count")}, {up:0.0} m up at {hit.point.x:0.0}, {hit.point.y:0.0}, {hit.point.z:0.0}, it's {box.size.x:0.0} x {box.size.y:0.0} x {box.size.z:0.0} m, from {box.min.y - hit.point.y + up:0.0} to {box.max.y - hit.point.y + up:0.0} m above the ground)");
+                }
+            }
+            log.Msg($"Road: the way slides down {down:0.0} m in all{(worst > 0f ? $", most at {where.X:0}, {where.Y:0}, {where.Z:0}" : "")}; it passes through: {(seen.Count == 0 ? "nothing" : string.Join("; ", seen))}.");
+        }
+        catch (Exception ex)
+        {
+            log.Msg($"Road: the way couldn't be looked over: {ex.Message}");
+        }
+    }
+
+    private static readonly float[] Heights = { 0.35f, 0.7f, 1.2f };
+
     private void Search(float milliseconds)
     {
         if (search == null)
             return;
         watch.Restart();
+        if (hurry > 0f && Time.realtimeSinceStartup > hurryUntil)
+            hurry = 0f; // left on: a mod that hurries waits for seconds, not longer
+        milliseconds = Mathf.Max(milliseconds, hurry);
+        given = Mathf.Max(given, milliseconds);
         long until = (long)(milliseconds * Stopwatch.Frequency / 1000f);
         search.Work(() => watch.ElapsedTicks >= until);
         spent += (float)watch.Elapsed.TotalSeconds;
@@ -267,10 +408,13 @@ internal sealed class Road
         if (!search.Finished)
             return;
         found = search.Road.ToList();
+        hurry = 0f;
+        Crossed(search.Walked);
         none = found.Count == 0;
         ice = found.Any(OnIce);
         shortBy = search.Partly ? search.Short : 0f;
-        log.Msg($"Road: {(none ? "no way" : $"{RoadSearch.Length(found):0} m, {found.Count} corners")}, looked at {search.Looked} spots in {spent:0.00} s, up to {share.Reached:0.0} ms a frame{(shortBy > 0f ? $", ends {shortBy:0} m from the marker" : "")}{(search.Story != "" ? $" ({search.Story})" : "")}{(none || shortBy > 0f ? $", got as far as {search.Closest.X:0}, {search.Closest.Y:0}, {search.Closest.Z:0}" : "")}; {ground!.Asked} questions; stopped by no ground {ground.NoGround}, steep {ground.TooSteep}, high {ground.TooHigh}, no room {ground.NoRoom}.");
+        log.Msg($"Road: {(none ? "no way" : $"{RoadSearch.Length(found):0} m, {found.Count} corners")}, looked at {search.Looked} spots in {spent:0.00} s, up to {given:0.0} ms a frame{(shortBy > 0f ? $", ends {shortBy:0} m from the marker" : "")}{(search.Story != "" ? $" ({search.Story})" : "")}{(none || shortBy > 0f ? $", got as far as {search.Closest.X:0}, {search.Closest.Y:0}, {search.Closest.Z:0}" : "")}{(search.Beside > 0 ? $", began beside you (try {search.Beside}, {search.Begins:0.0} m off)" : "")}; {search.Ends}; {ground!.Asked} questions; stopped by no ground {ground.NoGround}, steep {ground.TooSteep}, high {ground.TooHigh}, no room {ground.NoRoom}.{Outdoors()}");
+        given = 0f;
         ground = null;
         search = null;
         dirty = true;
@@ -304,18 +448,76 @@ internal sealed class Road
     private bool Holds()
     {
         GameObject you = GameManager.GetPlayerObject();
-        return problem == "" && (search != null || found.Count > 0 || none) && you != null && Same(scene) && Vector3.Distance(you.transform.position, from) < Moved;
+        return problem == "" && (search != null || found.Count > 0 || none || stopped) && you != null && Same(scene) && Vector3.Distance(you.transform.position, from) < Moved;
     }
 
-    /// <summary>The map is closed: goes on looking, a little each frame.</summary>
+    // ---- with the map closed ----
+
+    private const float Quiet = 1.5f; // milliseconds of a frame that aren't felt while you play; more only where frames have room
+    private readonly RoadShare outside = new();
+    private RoadSearch? outsideFor;
+    private readonly float[] calm = new float[32], ordered = new float[32]; // frames while you play and nothing is looked for
+    private int calmNext, calmCount, outFrames, outSlow;
+    private float outUsual, outSum, outWorst;
+
+    /// <summary>
+    /// The map is closed: goes on looking, a little each frame. It begins with a share that isn't felt and takes more only
+    /// while the frames stay as long as they were before, the same rule as on the map. At a fixed millisecond and a half a
+    /// frame, a search of three seconds took half a minute on a computer that draws sixty frames a second.
+    /// </summary>
     public void KeepLooking()
     {
+        float frame = Time.unscaledDeltaTime * 1000f;
         if (search == null)
+        {
+            if (frame < 100f) // not a loading screen
+            {
+                calm[calmNext] = frame;
+                calmNext = (calmNext + 1) % calm.Length;
+                calmCount = Math.Min(calmCount + 1, calm.Length);
+            }
             return;
-        if (Same(scene))
-            Search(1.5f);
-        else
+        }
+        if (!Same(scene))
+        {
             search = null;
+            return;
+        }
+        if (search != outsideFor)
+        {
+            outsideFor = search;
+            outUsual = 0f; // not known: the share stays where it's safe
+            if (calmCount >= 8)
+            {
+                Array.Copy(calm, ordered, calmCount);
+                Array.Sort(ordered, 0, calmCount);
+                outUsual = ordered[calmCount / 2];
+            }
+            outside.Begin(outUsual, Quiet);
+            outFrames = outSlow = 0;
+            outSum = outWorst = 0f;
+        }
+        else
+        {
+            if (outUsual > 0f)
+                outside.Frame(frame);
+            outFrames++;
+            outSum += frame;
+            outWorst = Mathf.Max(outWorst, frame);
+            if (frame > outUsual * 1.5f + 2f)
+                outSlow++;
+        }
+        Search(outUsual > 0f ? outside.Now : Quiet);
+    }
+
+    /// <summary>For the log: how the frames were while the look went on with the map closed.</summary>
+    private string Outdoors()
+    {
+        if (search != outsideFor || outFrames == 0)
+            return "";
+        string text = $" Map closed for {outFrames} frames: {(outUsual > 0f ? $"{outUsual:0.0} ms a frame before" : "frames before not known")}, {outSum / outFrames:0.0} while looking (longest {outWorst:0.0}, {outSlow} noticeably longer), our part up to {(outUsual > 0f ? outside.Reached : Quiet):0.0} ms.";
+        outFrames = 0;
+        return text;
     }
 
     public bool At(Vector2 spot, float zoom) => Set && holder != null && Vector2.Distance(spot, Flat(goal.x, goal.y)) * zoom < 14f;

@@ -12,7 +12,7 @@ namespace MapMarkers;
 public static class MapRoad
 {
     /// <summary>Counts up when this part gets something new, so another mod can ask for what it needs.</summary>
-    public const int Level = 2; // 2: ToClosest
+    public const int Level = 4; // 2: ToClosest, 3: Hurry, 4: Stop
 
     /// <summary>The map (region) the marker is on, as the game names it, or "" when there's no marker.</summary>
     public static string Region => MapMarkersMod.RoadNow?.Region ?? "";
@@ -71,6 +71,20 @@ public static class MapRoad
         road.To(region, x, z, reach, true, true);
         return true;
     }
+
+    /// <summary>
+    /// For a mod that waits for the road and shows the player nothing else meanwhile: the road that's being looked for now
+    /// may use this many milliseconds of each frame (40 at most) until it's found or given up, also with the map closed.
+    /// Frames get that much longer. Call it after To or ToClosest; the next To, ToClosest or Remove ends it.
+    /// </summary>
+    public static void Hurry(float millisecondsAFrame) => MapMarkersMod.RoadNow?.Hurry(millisecondsAFrame);
+
+    /// <summary>
+    /// For a mod that knows no road leads to the marker on foot: ends the search that runs now. The marker stays (Region
+    /// and Goal as they are), Searching is false, Points is empty, and the map doesn't say "no way". Nothing is looked
+    /// for again until the marker is set anew with To or ToClosest. Does nothing when no search runs.
+    /// </summary>
+    public static void Stop() => MapMarkersMod.RoadNow?.Stop();
 
     /// <summary>Takes the marker and its road away.</summary>
     public static void Remove() => MapMarkersMod.RoadNow?.Remove();

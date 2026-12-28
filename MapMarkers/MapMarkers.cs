@@ -9,9 +9,9 @@ using MelonLoader;
 using UnityEngine;
 
 [assembly: AssemblyTitle("Map Markers")]
-[assembly: AssemblyVersion("2.14.4")]
-[assembly: AssemblyFileVersion("2.14.4")]
-[assembly: MelonInfo(typeof(MapMarkers.MapMarkersMod), "Map Markers", "2.14.4", "Sondredd")]
+[assembly: AssemblyVersion("2.14.8")]
+[assembly: AssemblyFileVersion("2.14.8")]
+[assembly: MelonInfo(typeof(MapMarkers.MapMarkersMod), "Map Markers", "2.14.8", "Sondredd")]
 [assembly: MelonGame("Hinterland", "TheLongDark")]
 
 namespace MapMarkers;

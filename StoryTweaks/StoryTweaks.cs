@@ -5,9 +5,9 @@ using MelonLoader;
 using UnityEngine;
 
 [assembly: AssemblyTitle("Story Tweaks")]
-[assembly: AssemblyVersion("1.10.2")]
-[assembly: AssemblyFileVersion("1.10.2")]
-[assembly: MelonInfo(typeof(StoryTweaks.StoryTweaksMod), "Story Tweaks", "1.10.2", "Sondredd")]
+[assembly: AssemblyVersion("1.10.3")]
+[assembly: AssemblyFileVersion("1.10.3")]
+[assembly: MelonInfo(typeof(StoryTweaks.StoryTweaksMod), "Story Tweaks", "1.10.3", "Sondredd")]
 [assembly: MelonGame("Hinterland", "TheLongDark")]
 
 namespace StoryTweaks;

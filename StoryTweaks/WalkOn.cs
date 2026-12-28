@@ -459,7 +459,7 @@ internal static class WalkOn
         looked = feet;
         if (GameManager.GetIceCrackingManager() is IceCrackingManager ice && ice != null && ice.IsInsideTrigger() || Ice(feet + ahead) || Ice(feet + ahead * 3f) || pace > 0.5f && Ice(feet + ahead * (3f + 2f * pace)))
             return "You stopped: thin ice";
-        if (Drop(feet, ahead, pace))
+        if (road != null ? Breaks(feet, ahead, pace) : Drop(feet, ahead, pace))
             return "You stopped: it goes down steeply here";
 
         if (Vector3.Distance(feet, stuckAt) > 0.5f)
@@ -498,6 +498,20 @@ internal static class WalkOn
         }
         return false;
     }
+
+    /// <summary>
+    /// The same on a road, which was planned over ground you can walk: slopes are fine, only a real fall isn't. Drop
+    /// counts from the height of your feet, so on a slope it takes the way down for a fall when it looks far ahead.
+    /// </summary>
+    private static bool Breaks(Vector3 feet, Vector3 ahead, float pace) => Ledge.Ahead(feet.y, 0.9f + 1.5f * pace, highest,
+        (float along, float top, float deep, out float ground) =>
+        {
+            Vector3 from = new(feet.x + ahead.x * along, top, feet.z + ahead.z * along);
+            bool found = Physics.Raycast(from, Vector3.down, out RaycastHit hit, deep, solid, QueryTriggerInteraction.Ignore);
+            ground = found ? hit.point.y : 0f;
+            return found;
+        },
+        (along, height, length) => Physics.Raycast(new Vector3(feet.x + ahead.x * along, height, feet.z + ahead.z * along), ahead, length, solid, QueryTriggerInteraction.Ignore));
 
     private static bool Hunted(Vector3 you)
     {

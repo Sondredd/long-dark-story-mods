@@ -32,6 +32,8 @@ internal sealed class RoadSearch
     private const int Most = 400000;
     private const int Patience = 4;            // one turn in this many goes to the spots between the wide steps
     private const int Afterwards = 80000;      // once the goal is known to be closed in: only ground close to it is left to find
+    private const int BigPlace = 10000;        // spots; a closed-in place smaller than this is a roof or a ledge, not where the goal is
+    private const float SameGround = 0.8f;     // metres up or down; the corners of a wide step this close are the ground you're on
 
     /// <summary>
     /// A spot. Spots know each other by number, 0 is none. As objects of their own, a few hundred thousand of them
@@ -95,6 +97,17 @@ internal sealed class RoadSearch
             while (node != 0 && MathF.Abs(all[node].At.Y - y) >= Floor)
                 node = all[node].Other;
             return node;
+        }
+
+        /// <summary>Whether a floor has been seen at a place, no further up or down than "within".</summary>
+        public bool Near(int column, int line, float y, float within)
+        {
+            for (int node = First(column, line); node != 0; node = all[node].Other)
+            {
+                if (MathF.Abs(all[node].At.Y - y) < within)
+                    return true;
+            }
+            return false;
         }
 
         /// <summary>The same, but only where the look has already been.</summary>
@@ -164,9 +177,11 @@ internal sealed class RoadSearch
     private readonly Side you, goal;
     private readonly Queue<(int column, int line)> spots = new(); // around the goal, the closest first
     private readonly Queue<(int column, int line, Step3 at)> floors = new();
+    private const float Reach = 0.75f * Cell; // this close to the marker, on any floor, is there: the nearest wide spot always is
     private int target, best;
-    private int turn, misfits, most = Most;
-    private bool joined;
+    private readonly List<int> roots = new(); // every floor of the goal that's looked from now
+    private int turn, misfits, most = Most, rootBegan;
+    private bool joined, stood;
     private int unstuck;
     private int here, ahead; // walking the goal's half: where you are, and the next spot
     private int trying;
@@ -188,6 +203,15 @@ internal sealed class RoadSearch
 
     /// <summary>How far, in a straight line, the closest spot found so far is from the goal.</summary>
     public float ToGo => best == 0 ? 0f : Away(all[best].At);
+
+    /// <summary>How far from you the road begins, when it couldn't begin where you stand; for the log.</summary>
+    public float Begins => road.Count == 0 ? 0f : MathF.Sqrt((road[0].X - start.X) * (road[0].X - start.X) + (road[0].Z - start.Z) * (road[0].Z - start.Z));
+
+    /// <summary>How often the search had to begin beside you instead: 0, 1 (right around you) or 2 (a little further).</summary>
+    public int Beside => unstuck;
+
+    /// <summary>How the work was shared between the two ends, for the log.</summary>
+    public string Ends => $"your end {you.Looked}, the goal's end {goal.Looked}, met {misfits} times";
 
     /// <summary>The spot closest to the goal that was reached, for the log.</summary>
     public Step3 Closest => best == 0 ? start : all[best].At;
@@ -226,6 +250,37 @@ internal sealed class RoadSearch
             spots.Enqueue((column, line));
     }
 
+    /// <summary>Whether the ground there is too steep to stand on: you'd slide down it. Asked by the search's owner.</summary>
+    public Func<Step3, bool>? Slides { get; init; }
+
+    private const float Slip = 20f;    // a metre lost on ground too steep to stand on counts like this many metres walked
+    private const float Looser = 1.5f; // a straight line may lose this much more height on risky ground than the bends it replaces // a metre slid down counts like this many metres walked: taken only where nothing else leads on
+
+    /// <summary>
+    /// How risky the ground is at a spot, from 0 (easy) to 1 (too steep to stand on). The game makes you faster downhill and
+    /// risks your ankles long before a slope is too steep to climb, so height lost on such ground costs, the more the steeper.
+    /// It goes by the ground and not by the line you walk, so that small zigzags don't look better than they are.
+    /// </summary>
+    public Func<Step3, float>? Risk { get; init; }
+
+    /// <summary>The way as it was found, spot by spot, before corners were left out.</summary>
+    public IReadOnlyList<Step3>? Walked => raw;
+
+    /// <summary>How many metres you'd slide down between two spots, the way you'd really walk it.</summary>
+    private float Slid(Step3 from, Step3 to)
+    {
+        float drop = from.Y - to.Y;
+        if (drop < 0.3f)
+            return 0f;
+        float x = to.X - from.X, z = to.Z - from.Z, run = MathF.Sqrt(x * x + z * z);
+        if (Slides != null && (drop > run || Slides(to) || Slides(from)))
+            return drop;
+        if (Risk == null)
+            return 0f;
+        float part = Math.Clamp(MathF.Max(Risk(from), Risk(to)), 0f, 1f);
+        return drop * part * part;
+    }
+
     private float Away(Step3 at) => MathF.Sqrt((at.X - goalX) * (at.X - goalX) + (at.Z - goalZ) * (at.Z - goalZ));
 
     /// <summary>Works until told to stop. Call it again until Finished.</summary>
@@ -258,27 +313,45 @@ internal sealed class RoadSearch
         {
             if (!spots.TryDequeue(out (int column, int line) spot))
             {
-                Settle("nothing to stand on near the goal");
+                Settle(stood ? "the ground near the goal is closed in" : "nothing to stand on near the goal");
                 return;
             }
             float x = start.X + spot.column * Small, z = start.Z + spot.line * Small;
             foreach (float y in grounds(x, z))
             {
                 if (walk(new Step3(x, y, z), x, z, out float settled))
+                {
                     floors.Enqueue((spot.column, spot.line, new Step3(x, settled, z)));
+                    stood = true;
+                }
             }
             return;
         }
-        if (goal.At(next.column, next.line, next.at.Y) != 0)
-            return; // part of a place that's closed in
-        goal.Clear();
-        target = goal.Add(next.column, next.line, next.at, 0f);
-        goal.Put(target, 0f);
-        joined = false;
-        you.Aim(next.at.X, next.at.Z);
-        int there = you.Been(next.column, next.line, next.at.Y);
-        if (there != 0)
-            Arrive(there, "");
+        bool first = true;
+        do
+        {
+            if (goal.At(next.column, next.line, next.at.Y) != 0)
+                continue; // part of a place that's closed in
+            if (first)
+            {
+                rootBegan = goal.Looked;
+                goal.Clear();
+                roots.Clear();
+                joined = false;
+                you.Aim(next.at.X, next.at.Z);
+                first = false;
+            }
+            target = goal.Add(next.column, next.line, next.at, 0f);
+            goal.Put(target, 0f);
+            roots.Add(target);
+            int there = you.Been(next.column, next.line, next.at.Y);
+            if (there != 0)
+            {
+                Arrive(there, "");
+                return;
+            }
+        }
+        while (first && floors.TryDequeue(out next));
     }
 
     private void Look()
@@ -292,7 +365,10 @@ internal sealed class RoadSearch
             if (seen == 0)
             {
                 target = 0; // closed in, and you aren't in there
-                if (!Anyhow)
+                // Only a big closed-in place says that the goal itself can't be reached. A marker at a house has the
+                // roof as its highest floor, a marker by a cliff a ledge: closed in after a few hundred spots, and the
+                // limit that followed ended long roads that were there, at 80,000 spots and something.
+                if (!Anyhow && goal.Looked - rootBegan >= BigPlace)
                     most = Math.Min(most, Looked + Afterwards);
                 return;
             }
@@ -318,10 +394,17 @@ internal sealed class RoadSearch
             Settle(most < Most ? "closed in" : "too many spots");
             return;
         }
-        ref Node node = ref all[number], end = ref all[target];
+        ref Node node = ref all[number];
         if (Away(node.At) < ToGo)
             best = number;
-        if (node.Column == end.Column && node.Line == end.Line && MathF.Abs(node.At.Y - end.At.Y) < Floor)
+        // A marker is a point on the map, and a place can have more than one floor: the top of a cliff and its foot, a
+        // ledge between them. The goal's end looks from one floor at a time, and it may begin with the wrong one. So
+        // whichever floor you reach right at the marker, you're there. Before, the look went on until the goal's end had
+        // tried every other floor, and all the ground each of them leads to.
+        bool there = Away(node.At) <= Reach;
+        foreach (int root in roots)
+            there |= node.Column == all[root].Column && node.Line == all[root].Line && MathF.Abs(node.At.Y - all[root].At.Y) < Floor;
+        if (there)
             Arrive(number, "");
         else
         {
@@ -337,7 +420,7 @@ internal sealed class RoadSearch
     {
         while (all[node].From != 0)
             node = all[node].From;
-        return node == target;
+        return roots.Contains(node);
     }
 
     private void Join(int yours, int goals)
@@ -366,7 +449,7 @@ internal sealed class RoadSearch
         if (same == 0)
         {
             float x = at.X - from.At.X, z = at.Z - from.At.Z, length = MathF.Max(0.1f, MathF.Sqrt(x * x + z * z));
-            float cost = from.Cost + length * (1f + MathF.Abs(y - from.At.Y) / length * 0.8f) * MathF.Max(1f, slow(at));
+            float cost = from.Cost + length * (1f + MathF.Abs(y - from.At.Y) / length * 0.8f) * MathF.Max(1f, slow(at)) + Slip * Slid(from.At, at);
             same = you.Add(to.Column, to.Line, at, cost, here, to.Big ? 0 : Along);
             you.Put(same, cost + you.Left(at) * Greed);
         }
@@ -393,12 +476,13 @@ internal sealed class RoadSearch
     /// <summary>
     /// You stand somewhere tight, against a wall or on a step: starts from the ground right around you instead. If there's
     /// none, you stand on a slope too steep to walk, and the search starts where you'd slide or scramble down to: the
-    /// walkable ground within a few metres that isn't above you.
+    /// walkable ground within four metres that's no more than a small scramble below you. Further or deeper would be a
+    /// road that begins where you can't get to.
     /// </summary>
     private void Unstick()
     {
         bool far = unstuck++ > 0;
-        int reach = far ? 4 * Coarse : Coarse, apart = far ? 2 : 1;
+        int reach = far ? 2 * Coarse : Coarse, apart = 1;
         for (int x = -reach; x <= reach; x += apart)
         {
             for (int z = -reach; z <= reach; z += apart)
@@ -408,7 +492,7 @@ internal sealed class RoadSearch
                     continue;
                 foreach (float y in grounds(atX, atZ))
                 {
-                    if (y - start.Y > 1f || start.Y - y > (far ? 1f + off * 1.2f : 1f) || !walk(new Step3(atX, y, atZ), atX, atZ, out float settled) || you.At(x, z, settled) != 0)
+                    if (y - start.Y > 1f || start.Y - y > (far ? 1f + off * 0.5f : 1f) || !walk(new Step3(atX, y, atZ), atX, atZ, out float settled) || you.At(x, z, settled) != 0)
                         continue;
                     Step3 at = new(atX, settled, atZ);
                     you.Put(you.Add(x, z, at, off * 2f, 0, Along), off * 2f + you.Left(at) * Greed);
@@ -441,11 +525,23 @@ internal sealed class RoadSearch
             if (all[n].Done && MathF.Abs(all[n].At.Y - node.At.Y) < 2f)
                 return true; // been there; about half of all steps, and each one saved is a dozen questions to the game
         }
+        // A small step into a wide step's square whose four corners have all been seen at this height leads nowhere new:
+        // the wide steps are there already. Small steps are for what wide ones can't pass, and most of them went back over
+        // open ground beside it, which was most of the work of a search that finds no way.
+        if (length < Cell * 0.5f && ((column & (Coarse - 1)) != 0 || (line & (Coarse - 1)) != 0))
+        {
+            int left = column & ~(Coarse - 1), low = line & ~(Coarse - 1);
+            float y0 = node.At.Y;
+            if (side.Near(left, low, y0, SameGround) && side.Near(left + Coarse, low, y0, SameGround)
+                && side.Near(left, low + Coarse, y0, SameGround) && side.Near(left + Coarse, low + Coarse, y0, SameGround))
+                return true;
+        }
         Walk way = side == goal && Back != null ? Back : walk;
         if (!way(node.At, start.X + column * Small, start.Z + line * Small, out float y))
             return false;
         Step3 at = new(start.X + column * Small, y, start.Z + line * Small);
-        float cost = node.Cost + extra + length * (1f + MathF.Abs(y - node.At.Y) / length * 0.8f) * MathF.Max(1f, slow(at));
+        float cost = node.Cost + extra + length * (1f + MathF.Abs(y - node.At.Y) / length * 0.8f) * MathF.Max(1f, slow(at))
+            + Slip * (side == goal ? Slid(at, node.At) : Slid(node.At, at)); // the goal's end looks at each piece from its end
         int there = side.At(column, line, y);
         if (there == 0)
             there = side.Add(column, line, at, float.MaxValue);
@@ -506,16 +602,22 @@ internal sealed class RoadSearch
         Step3 at = raw![from], goal = raw[to];
         float dx = goal.X - at.X, dz = goal.Z - at.Z;
         int parts = Math.Max(1, (int)MathF.Ceiling(MathF.Sqrt(dx * dx + dz * dz) / Cell));
-        float before = 1f;
+        float before = 1f, slid = 0f, now = 0f; // a straight line mustn't slide down more than the way with its bends did
         for (int i = from; i <= to; i++)
+        {
             before = MathF.Max(before, slow(raw[i]));
+            if (i > from)
+                slid += Slid(raw[i - 1], raw[i]);
+        }
         for (int i = 1; i <= parts; i++)
         {
             float x = raw[from].X + dx * i / parts, z = raw[from].Z + dz * i / parts;
             if (!walk(at, x, z, out float y))
                 return false;
-            at = new Step3(x, y, z);
-            if (slow(at) > before)
+            Step3 next = new(x, y, z);
+            now += Slid(at, next);
+            at = next;
+            if (slow(at) > MathF.Max(before * 1.2f, before + 0.5f) || now > slid * Looser + 0.5f)
                 return false;
         }
         return MathF.Abs(at.Y - goal.Y) < Floor;

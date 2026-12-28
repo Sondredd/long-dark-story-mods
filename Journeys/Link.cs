@@ -25,6 +25,8 @@ internal static class Link
     // Map Markers 2.13 and newer: its public MapRoad, whose names stay. Older ones are read by their inner names.
     private static PropertyInfo? apiRegion, apiGoal, apiSearching, apiShort;
     private static MethodInfo? apiPoints, apiTo, apiToClosest; // the last one since Map Markers 2.14.1
+    private static MethodInfo? apiHurry; // if this Map Markers has it: lets the search that runs now use more of each frame
+    private static MethodInfo? apiStop;  // if this Map Markers has it: ends the search that runs now and keeps the marker
     private static bool api;
     private static Vector3[]? kept; // the road as it was last handed out, so the same road is the same thing
     private static bool looked;
@@ -55,6 +57,8 @@ internal static class Link
         (apiRegion, apiGoal, apiSearching, apiShort) = (stable?.GetProperty("Region", Open), stable?.GetProperty("Goal", Open), stable?.GetProperty("Searching", Open), stable?.GetProperty("ShortBy", Open));
         (apiPoints, apiTo) = (stable?.GetMethod("Points", Open, null, Type.EmptyTypes, null), stable?.GetMethod("To", Open, null, new[] { typeof(string), typeof(float), typeof(float), typeof(float) }, null));
         apiToClosest = stable?.GetMethod("ToClosest", Open, null, new[] { typeof(string), typeof(float), typeof(float), typeof(float) }, null);
+        apiHurry = stable?.GetMethod("Hurry", Open, null, new[] { typeof(float) }, null);
+        apiStop = stable?.GetMethod("Stop", Open, null, Type.EmptyTypes, null);
         api = apiRegion != null && apiGoal != null && apiSearching != null && apiShort != null && apiPoints != null && apiTo != null;
         if (api)
         {
@@ -148,6 +152,30 @@ internal static class Link
         return road != null && searchOf!.GetValue(road) != null;
     }
 
+    private const float HurryBy = 25f; // milliseconds of each frame for the search while a journey waits for its road
+
+    /// <summary>
+    /// On: a journey waits for the road that's being looked for, after the key, with nothing else to do on the map, so slow
+    /// frames don't matter and the wait does. Off: you're only looking at the map, and it has to stay smooth.
+    /// </summary>
+    public static void Hurry(bool on)
+    {
+        if (api)
+            apiHurry?.Invoke(null, new object[] { on ? HurryBy : 0f });
+    }
+
+    /// <summary>
+    /// The road that's being looked for can't be: a rope lies in between. Ends the search and keeps the marker, if this
+    /// Map Markers can do that; otherwise it goes on looking in its usual small share of each frame.
+    /// </summary>
+    public static bool Stop()
+    {
+        if (!api || apiStop == null)
+            return false;
+        apiStop.Invoke(null, null);
+        return true;
+    }
+
     /// <summary>Journeys across regions set the marker themselves, one stretch after the other.</summary>
     public static bool CanSet => api || to != null && roadOf?.GetValue(layer) != null;
 
@@ -159,7 +187,9 @@ internal static class Link
     {
         kept = null;
         if (api)
+        {
             return (bool)(closest && apiToClosest != null ? apiToClosest : apiTo!).Invoke(null, new object[] { region, x, z, reach })!;
+        }
         to!.Invoke(roadOf!.GetValue(layer), new object[] { region, x, z, reach });
         return true;
     }

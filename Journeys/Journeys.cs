@@ -7,9 +7,9 @@ using MelonLoader;
 using UnityEngine;
 
 [assembly: AssemblyTitle("Journeys")]
-[assembly: AssemblyVersion("1.6.4")]
-[assembly: AssemblyFileVersion("1.6.4")]
-[assembly: MelonInfo(typeof(Journeys.JourneysMod), "Journeys", "1.6.4", "Sondredd")]
+[assembly: AssemblyVersion("1.6.12")]
+[assembly: AssemblyFileVersion("1.6.12")]
+[assembly: MelonInfo(typeof(Journeys.JourneysMod), "Journeys", "1.6.12", "Sondredd")]
 [assembly: MelonGame("Hinterland", "TheLongDark")]
 [assembly: MelonAdditionalDependencies("MapMarkers")]
 
@@ -212,10 +212,14 @@ public sealed partial class JourneysMod : MelonMod
         {
             nextLook = Time.unscaledTime + 0.1f;
             Link.TakeClicks();
+            if (Link.Searching())
+                Link.Hurry(false); // no journey waits now: a search left in a hurry would make the map stutter
             if (GameManager.m_ActiveSceneIsRegion)
                 Restore();
             IList? found = Link.Found(out Vector2 goal, out float shortBy);
-            if (found == null || !GameManager.m_ActiveSceneIsRegion)
+            // a road that ends before the marker is no use where a rope is known in between: the journey goes to the rope
+            bool roped = found != null && shortBy > Far.Short && Roped(map);
+            if (found == null || !GameManager.m_ActiveSceneIsRegion || roped)
             {
                 if (plan != null && shown)
                     Bar.Close();
@@ -259,7 +263,7 @@ public sealed partial class JourneysMod : MelonMod
                 if (!offer.Told)
                 {
                     offer.Told = true;
-                    string none = Same(offer.Scene, offer.From) ? "No road to your marker from here" : $"No open way to {offer.Name} from here";
+                    string none = offer.Why != "" ? offer.Why : Same(offer.Scene, offer.From) ? "No road to your marker from here" : $"No open way to {offer.Name} from here";
                     Show(() => Bar.Say(LoggerInstance, none));
                     quietUntil = Time.unscaledTime + 3f;
                 }

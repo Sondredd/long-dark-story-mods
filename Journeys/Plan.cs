@@ -46,7 +46,8 @@ internal sealed class Plan
         radius = Mathf.Max(0.27f, body.radius * 0.9f);
         height = Mathf.Max(1.2f, body.height);
         step = Mathf.Clamp(body.stepOffset, 0.2f, 0.6f);
-        float steep = Mathf.Clamp(body.slopeLimit, 20f, 50f) + 1f; // as Map Markers 2.14.4 has it: the game's own limit
+        float steep = Mathf.Clamp(body.slopeLimit, 20f, 50f); // as Map Markers 2.14.7 has it: the game's own limit and not a degree more
+        float kerb = Mathf.Clamp(body.stepOffset, 0.05f, step);
         int own = you.layer;
         for (int i = 0; i < 32; i++)
         {
@@ -60,7 +61,7 @@ internal sealed class Plan
             if (area != null)
                 thinIce.Add(area.bounds);
         }
-        ground = new RoadGround(corners[0].X, corners[0].Z, step, steep, Look, Blocked);
+        ground = new RoadGround(corners[0].X, corners[0].Z, step, steep, Look, Blocked, radius) { Narrow = Thin, Kerb = kerb }; // as Map Markers 2.14.7 has it
         y = corners[0].Y;
         Trail.Add(corners[0]);
         Grounds = Wolves.Grounds();
@@ -78,6 +79,13 @@ internal sealed class Plan
     {
         float low = y + step + radius, high = Mathf.Max(low + 0.05f, y + height - radius);
         return Physics.CheckCapsule(new Vector3(x, low, z), new Vector3(x, high, z), radius, solid, QueryTriggerInteraction.Ignore);
+    }
+
+    /// <summary>The same question for a thinner body right on the ground, as in Road.cs of Map Markers: on a slope a rail or a log could pass under the whole body.</summary>
+    private bool Thin(float x, float y, float z, float thin)
+    {
+        float low = y + step + thin, high = Mathf.Max(low + 0.05f, y + height - thin);
+        return Physics.CheckCapsule(new Vector3(x, low, z), new Vector3(x, high, z), thin, solid, QueryTriggerInteraction.Ignore);
     }
 
     private bool OnIce(float x, float y, float z)
@@ -194,7 +202,11 @@ internal sealed class Plan
                 foreach (float side in Wide)
                 {
                     float sx = x - nz * side, sz = z + nx * side;
-                    if (!Look(sx, expected + 4f, sz, 8f, out float y, out _) || MathF.Abs(y - last) > 2.4f || Blocked(sx, y, sz))
+                    if (!Look(sx, expected + 4f, sz, 8f, out float y, out float flat) || MathF.Abs(y - last) > 2.4f)
+                        continue;
+                    // on a slope you stand a little above the ground under your middle, as in Map Markers' RoadGround.Raise
+                    float raise = MathF.Max(0f, (radius + 0.1f) / MathF.Max(flat, 0.3f) - radius - step);
+                    if (Blocked(sx, y + raise, sz) || raise > 0f && Thin(sx, y, sz, Math.Clamp((step * flat - 0.05f) / MathF.Max(0.01f, 1f - flat), 0.15f, radius)))
                         continue;
                     (x, z, last, stands) = (sx, sz, y, true);
                     break;

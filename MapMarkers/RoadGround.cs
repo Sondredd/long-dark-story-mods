@@ -23,6 +23,7 @@ internal sealed class RoadGround
     private const float Drop = 0.9f;   // how far down you step or scramble in one check; no more than Above, see WalkBack
     private const float Level = 0.06f; // on ground too steep to climb you still stand, cross and go down: no higher than this
     private const float Scramble = 60f; // degrees; steeper than this is a rock face
+    private const float Clear = 0.1f;   // metres between you and the ground you stand on, when it's asked whether you fit
 
     private struct Spot
     {
@@ -33,15 +34,23 @@ internal sealed class RoadGround
     private readonly Dictionary<long, Spot>[] pieces = NewPieces(); // many small ones: growing one big one would stop a frame
     private readonly Ray ray;
     private readonly Body blocked;
-    private readonly float startX, startZ, step, lift, flattest, sheer;
+
+    /// <summary>
+    /// Whether something is in the way of a thinner body of the given radius, standing right on the ground there. Asked
+    /// on slopes, where the whole body is asked about higher up: a low rail or a log could pass under it there.
+    /// </summary>
+    public Func<float, float, float, float, bool>? Narrow { get; init; }
+
+    private readonly float startX, startZ, step, lift, flattest, sheer, wide;
 
     public int NoGround, TooSteep, TooHigh, NoRoom, Asked;
 
     /// <param name="step">how high a step you can take</param>
     /// <param name="steep">the steepest slope you walk up, in degrees</param>
-    public RoadGround(float startX, float startZ, float step, float steep, Ray ray, Body blocked)
+    /// <param name="wide">your radius, if "blocked" asks about a body that begins a step above the height it's given</param>
+    public RoadGround(float startX, float startZ, float step, float steep, Ray ray, Body blocked, float wide = 0f)
     {
-        (this.startX, this.startZ, this.step, this.ray, this.blocked) = (startX, startZ, step, ray, blocked);
+        (this.startX, this.startZ, this.step, this.ray, this.blocked, this.wide) = (startX, startZ, step, ray, blocked, wide);
         lift = MathF.Tan(steep * MathF.PI / 180f);
         flattest = MathF.Cos(steep * MathF.PI / 180f);
         sheer = MathF.Cos(MathF.Max(steep, Scramble) * MathF.PI / 180f);
@@ -78,6 +87,35 @@ internal sealed class RoadGround
         return ray(x, y + Above, z, Above + Below, out float ground, out float flat) && MathF.Abs(ground - y) < 0.05f ? flat : 1f;
     }
 
+    /// <summary>
+    /// How much higher than the ground you are when you stand on a slope. You're round below and touch a slope with your
+    /// side, so your lowest point hangs above the ground under it. Asked at the height of the ground, a body on any slope
+    /// over 46 degrees stuck in the hillside and never fitted, and on gentler ones every bump beside it was in the way.
+    /// </summary>
+    private float Raise(float flat) => wide <= 0f ? 0f : MathF.Max(0f, (wide + Clear) / MathF.Max(flat, 0.3f) - wide - step);
+
+    /// <summary>
+    /// How high a ledge you really step up, if that's less than the "step" the body check leaves free at your feet. The
+    /// game's own step is only a few centimetres: anything higher has to be a slope.
+    /// </summary>
+    public float Kerb { get; init; } = -1f;
+
+    /// <summary>How thin a body has to be to stand a step above a slope without touching it.</summary>
+    private float Slim(float flat) => Math.Clamp((step * flat - Clear / 2f) / MathF.Max(0.01f, 1f - flat), 0.15f, wide);
+
+    /// <summary>Degrees from which ground counts as risky to walk on: the game's own sprain warning. Above the slope limit means none.</summary>
+    public float RiskFrom { get; init; } = 90f;
+
+    /// <summary>How risky the ground you stand on there is: 0 up to RiskFrom, rising to 1 where it's too steep to climb.</summary>
+    public float Risk(Step3 at)
+    {
+        float flat = FlatAt(at.X, at.Y, at.Z);
+        if (flat < flattest)
+            return 1f;
+        float angle = MathF.Acos(MathF.Min(1f, flat)) * 57.29578f, full = MathF.Acos(flattest) * 57.29578f;
+        return angle <= RiskFrom || full <= RiskFrom ? 0f : (angle - RiskFrom) / (full - RiskFrom);
+    }
+
     /// <summary>Whether the ground you stand on there is too steep to climb. You'd cross it or go down it, at some risk.</summary>
     public bool Steep(Step3 at) => FlatAt(at.X, at.Y, at.Z) < flattest;
 
@@ -96,7 +134,8 @@ internal sealed class RoadGround
         y = from.Y;
         float dx = toX - from.X, dz = toZ - from.Z, length = MathF.Sqrt(dx * dx + dz * dz);
         int parts = Math.Max(1, (int)MathF.Ceiling(length / Part - 0.001f));
-        float highest = MathF.Max(step, lift * length / parts);
+        float kerb = Kerb >= 0f ? Kerb : step;
+        float highest = MathF.Max(kerb, lift * length / parts);
         float before = -1f; // how flat the ground was at the spot before; not asked until it matters
         for (int i = 1; i <= parts; i++)
         {
@@ -158,7 +197,7 @@ internal sealed class RoadGround
                 }
                 // More than a step is only walked up on a slope. Flat ground above and below means a ledge: a deck, a kerb,
                 // a crate, a flat rock.
-                if (up > step && up > Climb(MathF.Min(before, flatHere)) * (length / parts) * 1.2f + 0.03f)
+                if (up > kerb && up > Climb(MathF.Min(before, flatHere)) * (length / parts) * 1.2f + 0.03f)
                 {
                     TooHigh++;
                     return false;
@@ -169,7 +208,14 @@ internal sealed class RoadGround
             if (spot.Room == 0)
             {
                 Asked++;
-                spot.Room = blocked(x, y, z) ? (byte)2 : (byte)1;
+                float raise = Raise(spot.Flat);
+                bool stuck = blocked(x, y + raise, z);
+                if (!stuck && raise > 0f && Narrow != null)
+                {
+                    Asked++;
+                    stuck = Narrow(x, y, z, Slim(spot.Flat));
+                }
+                spot.Room = stuck ? (byte)2 : (byte)1;
             }
             if (spot.Room == 2)
             {

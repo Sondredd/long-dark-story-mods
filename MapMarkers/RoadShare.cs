@@ -11,7 +11,7 @@ namespace MapMarkers;
 /// </summary>
 internal sealed class RoadShare
 {
-    public const float Most = 4f; // milliseconds, however much room there is
+    public const float Most = 6f; // milliseconds, however much room there is
     private const int Window = 8; // frames looked at together; the middle one counts, so a single slow frame doesn't
     private const float Up = 0.4f, Down = 0.4f; // down by one step is the last share that was fine
 

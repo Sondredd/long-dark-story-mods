@@ -25,6 +25,8 @@ public sealed partial class JourneysMod
         public float Made;
         public bool Told;
         public Regions.Stop? Rope; // where the first stretch ends already, because you have to climb there
+        public List<Regions.Stop> Ropes = new(); // all the ropes in this region on the way
+        public string Why = "";    // why there's no way, if it isn't only that none is known
         public bool Whole => Rope == null && Route != null && Ways == Route.Count;
     }
 
@@ -34,6 +36,8 @@ public sealed partial class JourneysMod
         public int Leg;            // the way it's heading for; past the last one, the marker itself
         public Step Step;
         public float Since, Calm, NextTry, Rest;
+        public float Hurried;      // the "Since" of the wait whose road search was told to hurry
+        public float HurryAgain;   // Map Markers ends a hurry by itself after 12 s
         public int Tries;
         public const float Short = 45f; // metres missing at the end of a road that you're told about
         public bool Loaded;
@@ -58,8 +62,11 @@ public sealed partial class JourneysMod
 
     private (string Map, float X, float Z, string From, string Text) early = ("", 0f, 0f, "", ""); // a road that ends too soon, once you've been told
     private Vector3 earlyAt;
-    private float ropeSince, noneSince;
+    private float noneSince;
     private float shutAt = -10f; // when the journey closed the map itself
+    private (string Map, float X, float Z, string From, string Text) refused = ("", 0f, 0f, "", ""); // why the last journey ended on the open map
+    private Vector3 refusedAt;
+    private float refusedSince;
     private const float Close = 10f; // metres from the end of a road to the way out, at most
 
     private static string Here()
@@ -206,36 +213,73 @@ public sealed partial class JourneysMod
         if (now.Route != null && now.Route.Count == 0)
             now.Route = null; // the same place under another name: nothing to plan
         now.Ways = now.Route == null ? 0 : Regions.Outdoors(now.Route, HasMap);
-        now.Rope = now.Route == null ? null : Regions.Rope(from, you.x, you.y, you.z, now.Route[0].X, now.Route[0].Z, true);
+        if (now.Route != null)
+            now.Ropes = Regions.Ropes(from, you.x, you.y, you.z, now.Route[0].X, now.Route[0].Z, true);
+        now.Rope = now.Ropes.Count > 0 ? now.Ropes[0] : null;
+        if (Closed(now.Ropes))
+            (now.Route, now.Why) = (null, NoRope); // never down a rope into a place with no way on
         if (offer == null || offer.Map != region || offer.X != goal.x || offer.Z != goal.y || (offer.Route == null) != (now.Route == null))
         {
             LoggerInstance.Msg(now.Route == null
-                ? $"Journey: no open way known from {from} to {region} ({scene})."
+                ? $"Journey: no open way known from {from} to {region} ({scene}){(now.Why != "" ? ": a rope on it isn't hanging" : "")}."
                 : $"Journey: to {region} by {string.Join(", ", now.Route.ConvertAll(w => w.To))}; {now.Ways} of {now.Route.Count} ways outdoors.");
             detail = "";
         }
         offer = now;
     }
 
+    /// <summary>A rope is known between you and the marker, which is in the region you're in. A road can't lead there then, however far one goes.</summary>
+    private bool Roped(Panel_Map map)
+    {
+        if (!Switches.Regions || !GameManager.m_ActiveSceneIsRegion || !Link.Marker(out string region, out Vector2 goal))
+            return false;
+        if (!string.Equals(region, map.GetMapNameOfCurrentScene() ?? "", StringComparison.OrdinalIgnoreCase))
+            return false;
+        Vector3 you = GameManager.GetPlayerTransform().position;
+        return Regions.Ropes(Here(), you.x, you.y, you.z, goal.x, goal.y, false).Count > 0;
+    }
+
     /// <summary>The marker is in this region and no road leads there. If a rope is in between, the journey can go that far.</summary>
+    private float nextStop;
+    private (string Map, float X, float Z)? stopped; // the marker whose road search was ended here, because a rope is in between
+
     private void LookUp(string region, Vector2 goal, string from, Vector3 you)
     {
-        Regions.Stop? rope = Link.Searching() ? null : Regions.Rope(from, you.x, you.y, you.z, goal.x, goal.y, false);
-        if (rope is not Regions.Stop stop)
+        // not waited for Map Markers here: it looks for a long time for a road that can't be, where only a rope leads on
+        List<Regions.Stop> ropes = Regions.Ropes(from, you.x, you.y, you.z, goal.x, goal.y, false);
+        if (ropes.Count == 0)
         {
-            ropeSince = 0f;
+            if (stopped is (string map, float x, float z) && map == region && x == goal.x && z == goal.y)
+            {
+                // its search was ended while a rope was in between; now there's none, so its road is looked for again, once
+                stopped = null;
+                if (!Link.Searching())
+                {
+                    LoggerInstance.Msg("Journey: no rope is in between any more, so the marker's road is looked for again.");
+                    Link.Set(region, goal.x, goal.y, 2.5f);
+                    return;
+                }
+            }
             NoRoad(region, goal, from, you);
             return;
         }
+        Regions.Stop stop = ropes[0];
         noneSince = 0f;
-        if (ropeSince == 0f)
-            ropeSince = Time.unscaledTime;
-        if (Time.unscaledTime - ropeSince < 0.7f)
-            return; // Map Markers may only just be starting to look
-        if (offer != null && offer.Map == region && offer.X == goal.x && offer.Z == goal.y && offer.From == from)
+        if (Link.Searching() && Time.unscaledTime >= nextStop)
+        {
+            // the marker's own road can't be found, however long it's looked for
+            nextStop = Time.unscaledTime + 1f;
+            if (Link.Stop())
+            {
+                stopped = (region, goal.x, goal.y);
+                LoggerInstance.Msg("Journey: a rope is in between, so the search for the marker's own road is ended.");
+            }
+        }
+        bool closed = Closed(ropes); // looked at again and again: a rope may have been hung since
+        if (offer != null && offer.Map == region && offer.X == goal.x && offer.Z == goal.y && offer.From == from && offer.Rope != null && offer.Why == (closed ? NoRope : ""))
             return;
-        LoggerInstance.Msg($"Journey: {stop.What} at {stop.X:0}, {stop.Z:0} is between you and the marker.");
-        offer = new Offer { Map = region, Scene = from, X = goal.x, Z = goal.y, From = from, Made = Time.unscaledTime, Name = stop.What, Route = new List<Way>(), Rope = stop };
+        LoggerInstance.Msg($"Journey: {stop.What} at {stop.X:0}, {stop.Z:0} is between you and the marker, {ropes.Count} in all{(closed ? "; one that leads up isn't hanging, so there's no way" : "")}.");
+        offer = new Offer { Map = region, Scene = from, X = goal.x, Z = goal.y, From = from, Made = Time.unscaledTime, Name = stop.What, Route = closed ? null : new List<Way>(), Rope = stop, Ropes = ropes, Why = closed ? NoRope : "" };
         detail = "";
     }
 
@@ -289,18 +333,28 @@ public sealed partial class JourneysMod
         warning = first >= 0 ? $"{needs[first].Trouble} after roughly {Pace.Metres(metres * needs[first].Lasts / hours)}" : Rest(to);
         if (Told(to))
             warning = early.Text + (first >= 0 ? ". " + warning : "");
+        else if (Refused(to))
+            warning = refused.Text + (first >= 0 ? ". " + warning : "");
     }
 
     /// <summary>Whether you were told, about here, that the road to this place ends too soon.</summary>
     private bool Told(Offer to) => early.Text != "" && early.Map == to.Map && early.X == to.X && early.Z == to.Z && early.From == Here()
         && Vector3.Distance(earlyAt, GameManager.GetPlayerTransform().position) < 30f;
 
+    /// <summary>Whether a journey to this place ended here on the open map a little while ago, with a reason that's still worth reading.</summary>
+    private bool Refused(Offer to) => refused.Text != "" && refused.Map == to.Map && refused.X == to.X && refused.Z == to.Z && refused.From == Here()
+        && Time.unscaledTime - refusedSince < 90f && Vector3.Distance(refusedAt, GameManager.GetPlayerTransform().position) < 30f;
+
     /// <summary>What's left to do yourself after the journey, so that it's known before it starts.</summary>
-    private static string Rest(Offer to)
+    private string Rest(Offer to)
     {
         List<Way> route = to.Route!;
-        if (to.Rope != null)
-            return route.Count > 0 && Regions.IsCave(route[0].To) ? "Then a rope and a cave, on foot" : "Then you climb";
+        if (to.Rope is Regions.Stop first)
+        {
+            bool cave = route.Count > 0 && Regions.IsCave(route[0].To);
+            string rest = to.Ropes.Count >= 2 ? cave ? "Then two ropes and a cave, on foot" : "Then two ropes, on foot" : cave ? "Then a rope and a cave, on foot" : "Then you climb";
+            return first.AtTop && Hangs(first) == false ? rest + ". No rope hangs there: bring one" : rest;
+        }
         if (to.Whole)
             return "";
         Way next = route[to.Ways];
@@ -310,10 +364,62 @@ public sealed partial class JourneysMod
         {
             Way on = route[to.Ways + 1];
             bool goal = to.Ways + 2 >= route.Count;
-            if (Regions.Rope(on.To, on.ToX, on.ToY, on.ToZ, goal ? to.X : route[to.Ways + 2].X, goal ? to.Z : route[to.Ways + 2].Z, !goal) != null)
-                return "Then a cave and a rope, on foot";
+            List<Regions.Stop> ropes = Regions.Ropes(on.To, on.ToX, on.ToY, on.ToZ, goal ? to.X : route[to.Ways + 2].X, goal ? to.Z : route[to.Ways + 2].Z, !goal);
+            // that place isn't loaded, so nobody can look whether a rope that leads up hangs: it's said instead
+            int up = ropes.FindIndex(rope => !rope.AtTop && !rope.Fixed);
+            if (ropes.Count >= 2)
+                return "Then a cave and two ropes, on foot" + (up == 0 ? ". The first must already hang" : up > 0 ? ". The second must already hang" : "");
+            if (ropes.Count == 1)
+                return "Then a cave and a rope, on foot" + (up == 0 ? ". It must already hang" : "");
         }
         return "Then a cave, on foot";
+    }
+
+    private const string NoRope = "A rope on the way isn't hanging, so it's closed";
+    private readonly Dictionary<(float, float), (float At, bool? Hangs)> ropesSeen = new();
+
+    /// <summary>Whether a rope hangs, as the game has it right now. Null where that can't be told.</summary>
+    private bool? Hangs(Regions.Stop rope)
+    {
+        var key = (rope.TopX, rope.TopZ);
+        if (ropesSeen.TryGetValue(key, out var seen) && Time.unscaledTime - seen.At < 2f && Time.unscaledTime >= seen.At)
+            return seen.Hangs;
+        bool? hangs = null;
+        try
+        {
+            var all = RopeAnchorPoint.m_RopeAnchorPoints;
+            for (int i = 0; all != null && i < all.Count; i++)
+            {
+                RopeAnchorPoint tied = all[i];
+                if (tied == null)
+                    continue;
+                Vector3 at = tied.transform.position;
+                if (new Vector2(at.x - rope.TopX, at.z - rope.TopZ).magnitude < 12f)
+                {
+                    hangs = tied.m_RopeDeployed;
+                    break;
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            LoggerInstance.Warning($"Journey: couldn't look at the rope at {rope.TopX:0}, {rope.TopZ:0}: {ex.Message}");
+        }
+        if (!ropesSeen.TryGetValue(key, out var before) || before.Hangs != hangs)
+            LoggerInstance.Msg($"Journey: the rope tied at {rope.TopX:0}, {rope.TopZ:0} {(hangs == null ? "wasn't found here" : hangs.Value ? "hangs" : "doesn't hang")}.");
+        ropesSeen[key] = (Time.unscaledTime, hangs);
+        return hangs;
+    }
+
+    /// <summary>A rope on the way that you'd come to from below doesn't hang. It can only be hung from its top.</summary>
+    private bool Closed(List<Regions.Stop> ropes)
+    {
+        foreach (Regions.Stop rope in ropes)
+        {
+            if (!rope.AtTop && Hangs(rope) == false)
+                return true;
+        }
+        return false;
     }
 
     private static string Passage(string scene)
@@ -371,10 +477,14 @@ public sealed partial class JourneysMod
         if (lines.Length > 0 && Time.unscaledTime - shutAt > 0.3f && InterfaceManager.TryGetPanel(out Panel_Map map) && map != null && map.IsEnabled())
         {
             // the game's own messages don't show over the open map, so the strip says it
+            // for a moment by itself, and after that as the warning of the offer, for as long as you stand there
             string first = lines[0];
             detail = "";
             Show(() => Bar.Say(LoggerInstance, first));
-            (shown, quietUntil) = (true, Time.unscaledTime + 4f);
+            (shown, quietUntil) = (true, Time.unscaledTime + 3.2f);
+            refused = (now.To.Map, now.To.X, now.To.Z, Here(), first);
+            (refusedAt, refusedSince) = (GameManager.GetPlayerTransform().position, Time.unscaledTime);
+            LoggerInstance.Msg($"Journey: the strip says \"{first}\".");
             return;
         }
         foreach (string line in lines)
@@ -551,6 +661,12 @@ public sealed partial class JourneysMod
                 IList? found = Link.Found(out Vector2 goal, out float shortBy);
                 if (found == null)
                 {
+                    if ((now.Hurried != now.Since || time >= now.HurryAgain) && Link.Searching())
+                    {
+                        // only here, after the key: before it the same search would make the map stutter
+                        (now.Hurried, now.HurryAgain) = (now.Since, time + 5f);
+                        Link.Hurry(true);
+                    }
                     if (!Link.Searching() && time - now.Since > 1.5f || time - now.Since > 60f)
                     {
                         EndFar("no road was found", now.Rope != null ? "No road to the rope from here" : now.Last ? "No road to your marker from here" : $"No road to the way to {Passage(route[now.Leg].To)} from here", true);
@@ -566,7 +682,7 @@ public sealed partial class JourneysMod
                 if (Stopped(now, open))
                     return false;
                 Waiting(now);
-                now.Plan!.Work(3f);
+                now.Plan!.Work(7f); // nothing else happens on the map meanwhile, and at 3 ms a long road took seconds
                 if (!now.Plan.Ready)
                     return true;
                 return Leave(now, map!);
@@ -612,8 +728,14 @@ public sealed partial class JourneysMod
     {
         List<Way> route = now.To.Route!;
         Vector3 you = GameManager.GetPlayerTransform().position;
-        now.Rope = now.Last ? Regions.Rope(Here(), you.x, you.y, you.z, now.To.X, now.To.Z, false)
-            : Regions.Rope(Here(), you.x, you.y, you.z, route[now.Leg].X, route[now.Leg].Z, true);
+        List<Regions.Stop> ropes = now.Last ? Regions.Ropes(Here(), you.x, you.y, you.z, now.To.X, now.To.Z, false)
+            : Regions.Ropes(Here(), you.x, you.y, you.z, route[now.Leg].X, route[now.Leg].Z, true);
+        now.Rope = ropes.Count > 0 ? ropes[0] : null;
+        if (Closed(ropes))
+        {
+            EndFar("a rope on the way isn't hanging", NoRope, true);
+            return false;
+        }
         if (now.Rope is Regions.Stop rope)
             return ToRope(now, map, here, you, rope);
         Spot feet = new(you.x, you.y, you.z);
@@ -702,7 +824,7 @@ public sealed partial class JourneysMod
             map.OnCancel();
             Hide();
             shutAt = Time.unscaledTime;
-            EndFar("you're at the rope", rope.Say, true);
+            EndFar("you're at the rope", rope.AtTop && Hangs(rope) == false ? "No rope hangs here. Hang one, climb down, then set out again" : rope.Say, true);
             return false;
         }
         if (!Link.Set(here, rope.X, rope.Z, 3f, true))
@@ -858,7 +980,9 @@ public sealed partial class JourneysMod
             Vector3 you = GameManager.GetPlayerTransform().position;
             float left = new Vector2(you.x - rope.X, you.z - rope.Z).magnitude;
             // the road may end a little before it: then you're told how far it still is
-            string say = !now.Near ? "The way to the rope goes on from here on foot" : left > 20f ? $"The rope is about {Pace.Metres(left)} from here{(rope.Mind != "" ? ". " + rope.Mind : "")}\n{rope.Say}" : rope.Say;
+            // from its top a rope that doesn't hang can be hung, if you carry one
+            string climb = rope.AtTop && Hangs(rope) == false ? "No rope hangs here. Hang one, climb down, then set out again" : rope.Say;
+            string say = !now.Near ? "The way to the rope goes on from here on foot" : left > 20f ? $"The rope is about {Pace.Metres(left)} from here{(rope.Mind != "" ? ". " + rope.Mind : "")}\n{climb}" : climb;
             EndFar(now.Near ? $"you're {left:0} m from the rope" : "the road doesn't go all the way to the rope", say, true);
             return false;
         }
