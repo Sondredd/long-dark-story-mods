@@ -674,6 +674,7 @@ public sealed partial class JourneysMod
                     }
                     return true;
                 }
+                Story.Scan(LoggerInstance, 3f);
                 now.Plan = new Plan(found, Link.Corners(found), goal, shortBy);
                 Go(now, Step.Plan);
                 return true;

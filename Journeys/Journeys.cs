@@ -7,9 +7,9 @@ using MelonLoader;
 using UnityEngine;
 
 [assembly: AssemblyTitle("Journeys")]
-[assembly: AssemblyVersion("1.6.12")]
-[assembly: AssemblyFileVersion("1.6.12")]
-[assembly: MelonInfo(typeof(Journeys.JourneysMod), "Journeys", "1.6.12", "Sondredd")]
+[assembly: AssemblyVersion("1.7.0")]
+[assembly: AssemblyFileVersion("1.7.0")]
+[assembly: MelonInfo(typeof(Journeys.JourneysMod), "Journeys", "1.7.0", "Sondredd")]
 [assembly: MelonGame("Hinterland", "TheLongDark")]
 [assembly: MelonAdditionalDependencies("MapMarkers")]
 
@@ -42,6 +42,11 @@ public sealed partial class JourneysMod : MelonMod
         var ambushes = category.CreateEntry("Ambushes", true, "Ambushes on a trip", "Wolves or a bear can catch you on a trip; off makes every trip safe from them [live]");
         var events = category.CreateEntry("Events", true, "Events on a trip", "Small things happen on a trip and ask what you do; off lets every trip run through [live]");
         var regions = category.CreateEntry("OtherRegions", true, "Travel to other regions", "A marker on another region's map can be travelled to; off keeps trips inside the region you're in [live]");
+        var aurora = category.CreateEntry("NoAuroraTravel", true, "No travel during an aurora", "A trip can't start while the aurora is in the sky, and one that's under way stops; off lets you travel through it [live]");
+        var story = category.CreateEntry("StoryStops", true, "Stop for the story", "A trip ends a few steps before a place where the story may have something for you, and you walk in yourself; off lets trips run through such places [live]");
+        (Story.NoAurora, Story.Stops) = (aurora.Value, story.Value);
+        aurora.OnEntryValueChanged.Subscribe((_, now) => Story.NoAurora = now);
+        story.OnEntryValueChanged.Subscribe((_, now) => Story.Stops = now);
         (Switches.Ambushes, Switches.Events, Switches.Regions) = (ambushes.Value, events.Value, regions.Value);
         ambushes.OnEntryValueChanged.Subscribe((_, now) => Switches.Ambushes = now);
         events.OnEntryValueChanged.Subscribe((_, now) => Switches.Events = now);
@@ -148,6 +153,7 @@ public sealed partial class JourneysMod : MelonMod
                 Stop("the place is gone");
             Hide();
             Wolves.Forget();
+            Story.Forget();
             WhileLoading();
             return;
         }
@@ -165,6 +171,8 @@ public sealed partial class JourneysMod : MelonMod
         }
         if (far != null && Onward())
             return;
+        if (GameManager.m_ActiveSceneIsRegion)
+            Story.Tick(LoggerInstance);
         if (stride.Watch())
             usual.Value = stride.Speed;
         if (!InterfaceManager.TryGetPanel(out Panel_Map map) || map == null || !map.IsEnabled())
@@ -233,6 +241,7 @@ public sealed partial class JourneysMod : MelonMod
             {
                 offer = null;
                 (seen, detail) = (found, "");
+                Story.Scan(LoggerInstance, 3f);
                 plan = new Plan(found, Link.Corners(found), goal, shortBy);
                 if (shown)
                     Bar.Close();
@@ -244,11 +253,21 @@ public sealed partial class JourneysMod : MelonMod
             plan.Work(1.5f);
             if (plan.Ready && plan.Trouble != "")
                 LoggerInstance.Msg($"Road: {plan.Trouble}; {plan.Trail.Length:0} m of it can be used.");
+            if (plan.Ready && plan.Story)
+                LoggerInstance.Msg($"Road: it ends before a place the story watches; {plan.Trail.Length:0} m of it can be used.");
         }
         if (plan != null && plan.Ready && Time.unscaledTime >= quietUntil)
         {
             if (plan.Trail.Length < 40f)
+            {
+                if (plan.Story)
+                {
+                    // not "nearly there": the road is this short because the story watches what comes next
+                    Show(() => Bar.Say(LoggerInstance, Trip.OnFoot));
+                    quietUntil = Time.unscaledTime + 3f;
+                }
                 plan = null; // you're nearly there
+            }
             else
             {
                 if (Time.unscaledTime >= nextWords || detail == "")
@@ -341,7 +360,9 @@ public sealed partial class JourneysMod : MelonMod
             closest = Mathf.Max(closest, close);
         if (!Switches.Ambushes)
             closest = 0f;
-        return closest >= 1f ? "Wolves hunt along this road" : closest > 0.1f ? "Wolves live near this road" : road.Ice ? "Ends at thin ice" : "";
+        string wolves = closest >= 1f ? "Wolves hunt along this road" : closest > 0.1f ? "Wolves live near this road" : "";
+        // where the story may need you the road is shorter than the marker says, and that has to be said whatever else is
+        return road.Story ? "Ends early: the last part is on foot" + (wolves != "" ? ". " + wolves : "") : wolves != "" ? wolves : road.Ice ? "Ends at thin ice" : "";
     }
 
     private string Refusal(Plan road, out float from)
@@ -366,6 +387,10 @@ public sealed partial class JourneysMod : MelonMod
             return "You carry too much to walk";
         if (GameManager.GetWeatherComponent().IsBlizzard())
             return "Wait until the blizzard is over";
+        if (Story.Aurora())
+            return "Wait until the aurora is over";
+        if (Story.Speaking())
+            return "You can't travel right now";
         if (Wolves.AfterYou())
             return "Something is after you";
         if (GameManager.GetFatigueComponent().IsExhausted())

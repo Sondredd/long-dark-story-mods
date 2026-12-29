@@ -260,8 +260,8 @@ internal sealed class Trip
         }
         if (walked >= plan.Trail.Length - 0.01f)
         {
-            Reached = !plan.Ice && plan.Trouble == "";
-            End("arrived", plan.Ice ? "Thin ice ahead" : plan.Trouble != "" ? "You can't get any further here" : "");
+            Reached = !plan.Ice && !plan.Story && plan.Trouble == "";
+            End(plan.Story ? "arrived before a place the story watches" : "arrived", plan.Ice ? "Thin ice ahead" : plan.Story ? OnFoot : plan.Trouble != "" ? "You can't get any further here" : "");
         }
     }
 
@@ -431,6 +431,10 @@ internal sealed class Trip
 
     private void Say(string words) => (said, saidUntil) = (words, Time.unscaledTime + 4f);
 
+    /// <summary>Said where a trip ends before a place the story watches. It gives nothing away: most such places are quiet.</summary>
+    public const string OnFoot = "Go on by foot from here";
+    private float nextStory;
+
     private string Trouble(bool stop)
     {
         if (stop)
@@ -440,9 +444,21 @@ internal sealed class Trip
             nextWatch = Time.unscaledTime + 0.25f;
             if (Wolves.AfterYou())
                 return "Something is after you";
+            if (Time.unscaledTime >= nextStory)
+            {
+                // the story can put a new place on your road while you're on it
+                nextStory = Time.unscaledTime + 4f;
+                Story.Scan(log, 3f);
+            }
+            if (Story.Sudden(GameManager.GetPlayerObject().transform.position))
+                return OnFoot;
         }
         if (GameManager.GetWeatherComponent().IsBlizzard())
             return "A blizzard is here";
+        if (Story.Aurora())
+            return "The aurora is here";
+        if (Story.Speaking())
+            return "You stop for a moment";
         if (!wasFreezing && GameManager.GetFreezingComponent().IsFreezing())
             return "You're freezing";
         if (!wasExhausted && GameManager.GetFatigueComponent().IsExhausted())

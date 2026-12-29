@@ -25,7 +25,7 @@ public sealed class CheatsMod : MelonMod
 {
     private static readonly float[] Speeds = { 2f, 3f, 4f, 6f };
 
-    /// <summary>Keys to fall back on. Not F7, the Reports mod's, F8 to F10, the game's screenshots, nor F12, Steam's.</summary>
+    /// <summary>Keys to fall back on. Not F8 to F10, the game's screenshots, nor F12, Steam's.</summary>
     private static readonly KeyCode[] Spare = { KeyCode.F3, KeyCode.F2, KeyCode.F6, KeyCode.F11 };
 
 

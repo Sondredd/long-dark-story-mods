@@ -33,6 +33,8 @@ internal sealed class Plan
     public int Solid => solid;
     public bool Ready { get; private set; }
     public bool Ice { get; private set; }     // the road is cut off at thin ice
+    public bool Story { get; private set; }   // the road is cut off before a place the story watches
+    private readonly List<Journeys.Story.Watch> watched;
     public string Trouble { get; private set; } = "";
     public bool AnyWolves => Grounds.Count > 0;
     public string Scene { get; }
@@ -64,6 +66,7 @@ internal sealed class Plan
         ground = new RoadGround(corners[0].X, corners[0].Z, step, steep, Look, Blocked, radius) { Narrow = Thin, Kerb = kerb }; // as Map Markers 2.14.7 has it
         y = corners[0].Y;
         Trail.Add(corners[0]);
+        watched = Journeys.Story.Ahead(you.transform.position, new Vector3(corners[0].X, corners[0].Y, corners[0].Z));
         Grounds = Wolves.Grounds();
     }
 
@@ -145,6 +148,11 @@ internal sealed class Plan
             (Ice, walked) = (true, true);
             return;
         }
+        if (Journeys.Story.Near(watched, x, next, z))
+        {
+            (Story, walked) = (true, true);
+            return;
+        }
         y = next;
         Trail.Add(new Spot(x, y, z));
         if (part >= parts)
@@ -182,7 +190,7 @@ internal sealed class Plan
     public bool Extend(IReadOnlyList<Spot> turns, out string why)
     {
         why = "";
-        if (!Ready || Ice || Trouble != "" || Extended || Trail.Count == 0)
+        if (!Ready || Ice || Story || Trouble != "" || Extended || Trail.Count == 0)
         {
             why = "the road before it isn't whole";
             return false;
@@ -219,6 +227,11 @@ internal sealed class Plan
                 if (OnIce(x, last, z))
                 {
                     why = "thin ice on it";
+                    return false;
+                }
+                if (Journeys.Story.Near(watched, x, last, z))
+                {
+                    why = "a place the story watches on it";
                     return false;
                 }
                 more.Add(new Spot(x, last, z));

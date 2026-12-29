@@ -12,7 +12,7 @@ internal readonly record struct Way(string From, string To, string Exit, bool Zo
 
 /// <summary>
 /// How the regions of the Story hang together, and the best order of them from one place to another. Read from the
-/// level files; the same table is in the project's regions folder. It knows nothing of the game, so it can be tested without it.
+/// level files. It knows nothing of the game, so it can be tested without it.
 /// </summary>
 internal static class Regions
 {
@@ -215,10 +215,10 @@ internal static class Regions
 
     private static readonly Chain[] Chains =
     {
-        // Milton, from the cave to Mystery Lake to the town. Seen in the tests in the game on 2026-12-28.
+        // Milton, from the cave to Mystery Lake to the town.
         // Part 0, the ledge at the cave. Its rope always hangs. The road along the top ended at 1327, 306, 820, 75 m
         // before the rope. Straight on from there the ground drops 4 to 6 m at once, and there are holes of about 20 m
-        // at 1318, 829 and 1325, 831. The way that was walked in the test goes a little to the west first and then along
+        // at 1318, 829 and 1325, 831. The way on foot goes a little to the west first and then along
         // the ridge; its turns are below, from where the road ended to 9 m before the rope.
         // Part 1, the basin below it. It's closed on foot: the only way on to the town is a second rope, up, 350 m to
         // the west. That one hangs only if somebody hung it from the top, which is on the town's side.
@@ -310,8 +310,8 @@ internal static class Regions
         return null;
     }
 
-    /// <summary>Metres to a stop, as the first guess goes. These stretches are short and were 3 to 15% longer than the straight line in the tests.</summary>
-    public static float Metres(Stop stop, float x, float z) => Flat(x, z, stop.X, stop.Z) * (stop.Path != null ? 1.12f : 1.04f); // as the trips in the game came out
+    /// <summary>Metres to a stop, as the first guess goes. These stretches are short and were 3 to 15% longer than the straight line.</summary>
+    public static float Metres(Stop stop, float x, float z) => Flat(x, z, stop.X, stop.Z) * (stop.Path != null ? 1.12f : 1.04f);
 
     public static bool IsCave(string scene) => Scenes.TryGetValue(scene, out var known) && known.Name == "SCENENAME_Cave";
 }

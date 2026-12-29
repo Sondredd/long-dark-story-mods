@@ -13,7 +13,7 @@ namespace Cheats;
 internal sealed record Way(string From, string To, string ExitPoint, bool WalkIn, bool Open);
 
 /// <summary>
-/// How the regions of the Story connect: data/ways.tsv and data/scenes.tsv, which the Journeys mod's thread read from the
+/// How the regions of the Story connect: data/ways.tsv and data/scenes.tsv, read from the
 /// game's level files. No game code in here.
 /// </summary>
 internal static class Regions

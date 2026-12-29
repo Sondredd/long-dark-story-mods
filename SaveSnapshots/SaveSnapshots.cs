@@ -22,7 +22,7 @@ namespace SaveSnapshots;
 /// </summary>
 public sealed class SaveSnapshotsMod : MelonMod
 {
-    /// <summary>What the last run did. The Reports mod shows static fields, so this lands in every report.</summary>
+    /// <summary>What the last run did. Static, so another mod can show it.</summary>
     public static string State = "not run yet";
     public static string SaveFolder = "", BackupFolder = "";
 
@@ -88,7 +88,7 @@ public sealed class SaveSnapshotsMod : MelonMod
 
     /// <summary>
     /// "Save backups" in the game folder. Where a folder "Claude outputs" lies up to four levels above the game,
-    /// as on the PC this was made for, the copies go in there instead.
+    /// the copies go in there instead.
     /// </summary>
     private static string FindRoot(string asked)
     {
