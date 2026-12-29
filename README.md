@@ -12,7 +12,7 @@ Ten free mods by **Sondredd** for the Story mode (Wintermute) of The Long Dark. 
 | `SleepPreview` | 1.2.1 | Shows what a sleep will do before you lie down |
 | `FasterActions` | 1.1.1 | Shortens the waiting in the game's actions |
 | `SaveSnapshots` | 1.1.1 | Copies your saves each time the game starts |
-| `ModsPage` | 1.1.2 | A Mods page in the game's Options with the settings of every mod |
+| `ModsPage` | 1.2.0 | A Mods page in the game's Options with the settings of every mod |
 | `Cheats` | 1.7.9 | A menu of cheats. Everything is off at every start |
 
 They are made for Story mode, not for Survival. Keep a copy of your saves before you add mods.

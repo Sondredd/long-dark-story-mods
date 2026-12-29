@@ -53,6 +53,9 @@ internal interface IWorld
 
     KeyCode Pressed();
 
+    /// <summary>The name of the key or mouse button the game has for one of its actions right now, or nothing.</summary>
+    string KeyFor(string action);
+
     void Save(IEnumerable<string> sections);
 
     void Say(string line);

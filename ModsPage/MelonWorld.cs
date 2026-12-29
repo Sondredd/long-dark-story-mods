@@ -149,6 +149,27 @@ internal sealed class MelonWorld : IWorld
         return uses;
     }
 
+    public string KeyFor(string action)
+    {
+        try
+        {
+            InputSystemRewired? input = Il2Cpp.InputManager.m_InputSystem;
+            InputAction? wanted = input == null || input.m_Player == null ? null : ReInput.mapping?.GetAction(action);
+            if (wanted == null)
+                return "";
+            ActionElementMap? key = input!.GetKeyboardMap()?.GetFirstButtonMapWithAction(wanted.id);
+            if (key != null && key.keyCode != KeyCode.None)
+                return Words.Key(key.keyCode);
+            ActionElementMap? button = input.GetMouseMap()?.GetFirstButtonMapWithAction(wanted.id);
+            return button == null ? "" : button.elementIdentifierName ?? "";
+        }
+        catch (Exception ex)
+        {
+            log.Warning($"The game's key for {action} can't be read: {ex.Message}");
+            return "";
+        }
+    }
+
     public KeyCode Pressed()
     {
         if (!Input.anyKeyDown)

@@ -159,6 +159,7 @@ public static class Page
     private const float BarAt = Right + 26f;
     private const float TipY = Top - Lines * RowHigh - 14f;
     private const float BackX = 566f, BackY = -317f, ResetX = 418f;
+    private const float KeysX = TitleX, KeysWide = 84f; // the way to the list of all hotkeys, bottom left
     private const float Rest = 0.47f, HeadRest = 0.7f;
     private const float IndexX = TitleX, IndexTop = Top - RowHigh / 2f, IndexHigh = 26f, IndexWide = 176f; // the mods' names at the left
     private const int MostMarks = 20, WheelLines = 3;
@@ -206,15 +207,16 @@ public static class Page
     private static readonly List<Slot> slots = new();
     private static readonly List<Mark> marks = new();
     private static UIPanel? panel;
-    private static UITexture? backFill, thumb, bar, resetLight;
-    private static UILabel? backText, tip, resetText, resetKey;
+    private static UITexture? backFill, thumb, bar, resetLight, keysLight;
+    private static UILabel? backText, tip, resetText, resetKey, keysText;
     private static readonly List<GameObject> resetParts = new();
     private static int scroll, chosen = -1, openedAt, heldTurn;
     private static Row? waiting, held;
     private static KeyCode pressed; // while a key setting waits: the key that is down
     private static string reason = "", saidTip = "";
     private static float reasonAge, notesAge, backLit, resetLit, thumbHigh, nextHold, nextKeyHold, nextMoveHold;
-    private static bool dragging, leaving;
+    private static bool dragging, leaving, afterKeys;
+    private static float keysLit;
     private static Vector3 lastMouse;
 
     /// <summary>Whether the page is on the screen.</summary>
@@ -379,11 +381,14 @@ public static class Page
         entries.Clear();
         marks.Clear();
         resetParts.Clear();
-        backFill = thumb = bar = resetLight = null;
-        backText = tip = resetText = resetKey = null;
+        backFill = thumb = bar = resetLight = keysLight = null;
+        backText = tip = resetText = resetKey = keysText = null;
         waiting = held = null;
         pressed = KeyCode.None;
-        dragging = leaving = false;
+        if (afterKeys)
+            KeyWindow.Close(); // the list was opened from here and goes with the page
+        dragging = leaving = afterKeys = false;
+        keysLit = 0f;
         chosen = -1;
         scroll = 0;
         reason = saidTip = "";
@@ -455,6 +460,13 @@ public static class Page
         {
             if (part != null)
                 resetParts.Add(part.gameObject);
+        }
+
+        // the list of all hotkeys, when a mod has one
+        if (Settings.Keys().Count > 0)
+        {
+            keysLight = Stage.Piece(root, "TLDHOME_MenuHighlight", KeysX + KeysWide / 2f - 6f, BackY, KeysWide + 56f, 30f, 7, clear);
+            keysText = Stage.Text(root, model, "HOTKEYS", KeysX, BackY, 15, UIWidget.Pivot.Left, Stage.Quiet);
         }
 
         Stage.Piece(root, "menuButtonBack_outer", BackX, BackY, 143f, 82f, 9, Frost.Tint("FAFAFA", 0.6f));
@@ -757,6 +769,29 @@ public static class Page
             return;
         }
 
+        // the list of all hotkeys lies over the page: the page waits, also for the press that closed the list to end
+        if (KeyWindow.Shown)
+        {
+            afterKeys = true;
+            try
+            {
+                KeyWindow.Tick(); // does nothing when it already ran in this frame; it keeps the list alive when nothing else runs it
+            }
+            catch (Exception ex)
+            {
+                KeyWindow.Close();
+                log!.Warning($"The list of hotkeys was closed: {ex.Message}");
+            }
+            return;
+        }
+        if (afterKeys)
+        {
+            if (Input.GetKey(KeyCode.Escape) || Input.GetKey(KeyCode.Return) || Input.GetKey(KeyCode.KeypadEnter) || Input.GetMouseButton(0) || Input.GetMouseButton(1))
+                return;
+            afterKeys = false;
+            lastMouse = Input.mousePosition;
+        }
+
         float dt = Time.unscaledDeltaTime, step = dt / Stage.FadeTime;
         if (panel!.alpha < 1f)
             panel.alpha = Mathf.MoveTowards(panel.alpha, 1f, step);
@@ -785,6 +820,31 @@ public static class Page
         {
             Leave();
             return;
+        }
+        bool keys = keysText != null && known && !dragging && Near(mouse, KeysX + KeysWide / 2f - 6f, BackY, KeysWide + 24f, 32f);
+        keysLit = Mathf.MoveTowards(keysLit, keys ? 1f : 0f, step);
+        Frost.Alpha(keysLight, 0.25f * keysLit);
+        Stage.Alpha(keysText, Mathf.Lerp(Rest, 1f, keysLit));
+        if (keys && click && tip != null)
+        {
+            bool open = false;
+            try
+            {
+                open = KeyWindow.Open(options.gameObject, tip, log!);
+            }
+            catch (Exception ex) // the page itself stays; the way to the list goes
+            {
+                log!.Warning($"The list of hotkeys didn't open: {ex.Message}");
+                Stage.Show(keysText, false);
+                Stage.Show(keysLight, false);
+                keysText = null;
+            }
+            if (open)
+            {
+                GameAudioManager.PlayGUIButtonClick();
+                afterKeys = true;
+                return;
+            }
         }
 
         bool changed = false;

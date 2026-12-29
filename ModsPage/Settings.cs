@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace ModsPage;
@@ -32,6 +33,24 @@ public static class Settings
         {
             world.Warn($"The settings couldn't be listed: {ex}");
             return Array.Empty<Group>();
+        }
+    }
+
+    /// <summary>Every hotkey of the installed mods as it is set right now, by mod. Empty when there is none.</summary>
+    public static IReadOnlyList<KeyGroup> Keys()
+    {
+        if (world == null)
+            return Array.Empty<KeyGroup>();
+        try
+        {
+            Book now = new(world); // a book of its own, so that an open page keeps the one it writes with
+            now.Fill();
+            return Hotkeys.From(now.Groups, world.Mods().Select(m => m.Name).ToList(), world);
+        }
+        catch (Exception ex)
+        {
+            world.Warn($"The keys couldn't be listed: {ex}");
+            return Array.Empty<KeyGroup>();
         }
     }
 
